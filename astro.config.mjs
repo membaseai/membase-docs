@@ -17,7 +17,7 @@ export default defineConfig({
       ],
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/membaseai/membase' },
-        { icon: 'discord', label: 'Discord', href: 'https://discord.gg/G6frJAJxdV' },
+        { icon: 'discord', label: 'Discord', href: 'https://discord.gg/hjrfr9qu9D' },
       ],
       sidebar: [
   {
