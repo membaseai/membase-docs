@@ -69,7 +69,7 @@ Look up the word on screen, or the status in the answer.
 
 | It says | What it means | Do |
 |---|---|---|
-| **Install** never becomes **Use here** | the page cannot see the extension; it can only tell by what reached the wallet | sign the extension in with the same wallet, have a conversation, reload |
+| **Install** never becomes **Use here** | the page cannot see the extension; it can only tell by what reached your account | sign the extension in to the same account, have a conversation, reload |
 | *Reading* but the Memory learns nothing | nothing uploaded yet, or the Memory has not run | check the extension's log, then select **Learn now** on the Memory |
 | the Memory reads like a log | the instruction is a topic | rewrite it as a filter on the chats |
 
