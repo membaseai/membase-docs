@@ -28,6 +28,20 @@ plans and their terms. Check the confirmation before making a payment or changin
 - If usage exceeds the new storage quota, additional writes may be blocked. Files are not
   automatically compressed to fit. Export data you want to keep before removing files.
 
+### Paying for a plan
+
+A paid plan can be paid by card or in USDC; **Change plan** offers both.
+
+- **By card**: a monthly charge on Stripe's checkout page, with any tax that applies added at
+  checkout. It renews on the same card until you cancel. **Manage billing** updates the card
+  and shows invoices.
+- **In USDC on Base**: your wallet signs one payment, which is kept as a deposit and drawn one
+  month at a time. The plan renews by itself while the deposit lasts. You can add months to it
+  at any time. If you turn auto-renewal off, the part of the deposit never drawn goes back to
+  your wallet when the month ends. You only sign; there is no gas to pay.
+
+Plans and prices are on [membase.com/pricing](https://membase.com/pricing).
+
 ## Transactions
 
 Review payments sent and received, including plan payments and marketplace purchases.
