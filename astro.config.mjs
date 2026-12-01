@@ -164,7 +164,7 @@ export default defineConfig({
             "slug": "use/advanced/studio"
           },
           {
-            "label": "Agents",
+            "label": "Memory flows",
             "slug": "use/advanced/agents"
           }
         ]

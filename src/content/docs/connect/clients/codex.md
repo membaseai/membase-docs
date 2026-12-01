@@ -1,18 +1,20 @@
 ---
 title: "Codex"
-description: "Membase in the Codex CLI and IDE extension over MCP, with consent or a developer key, and the skill beside AGENTS.md."
+description: "Membase in the Codex CLI, the ChatGPT desktop app and the IDE extension over MCP, with consent or a developer key, and the skill beside AGENTS.md."
 ---
 
-Membase in the Codex CLI and IDE extension over MCP, with consent or a developer key, and the skill beside AGENTS.md.
+Membase in the Codex CLI, the ChatGPT desktop app and the IDE extension over MCP, with consent or a developer key, and the skill beside AGENTS.md.
 
-Codex, the CLI and the IDE extension, reads Membase over MCP, and can take the skill as well.
+Codex reads Membase over MCP, from the CLI, the ChatGPT desktop app or the IDE extension, and can take the skill as well.
 
 ## Before you start
 
-* Codex CLI with `codex mcp`, or the IDE extension; they share one configuration.
-* For a write-capable connection, a developer key from **Connect › Developer keys › Create key**.
+* Codex CLI with `codex mcp`, the ChatGPT desktop app or the IDE extension. They share one MCP configuration on the same Codex host.
+* For a key in the configuration or the skill, a developer key from **Connect › Developer keys › Create key**.
 
 ## Set up
+
+On Connect's **AI apps** tab, the **Codex** card opens these steps (the card is there until Codex is connected) with the address filled in.
 
 ```bash
 codex mcp add membase --url https://api.app.membase.com/mcp-http
@@ -20,12 +22,19 @@ codex mcp login membase
 codex mcp list
 ```
 
-`codex mcp login` opens the browser on Membase's consent screen; tick the Memories Codex may
-use and, if it may read the profile, **Profile access**. `codex mcp list` shows the
-server and whether it is authorized.
+`codex mcp login` opens the browser on Membase's consent screen: choose the access level,
+the Memories Codex may use and whether it may read **Your profile**, then press
+**Approve access**. If Codex asked only to read, Read is the only level offered.
+`codex mcp list` shows the server and whether it is authorized. Then ask Codex
+*"List my available Membase Memories."*
 
-In the IDE extension: the gear menu → *MCP servers* → add the same server, then *Restart
-extension* and *Authenticate*. A server added on one side appears on the other.
+In the ChatGPT desktop app: *Settings → MCP servers → Add server*. Name it Membase, choose
+*Streamable HTTP* and enter the MCP address. Save, select *Restart*, then *Authenticate* to
+complete the browser sign-in.
+
+In the IDE extension: the gear menu → *MCP servers* → *Add server*. Choose *Streamable HTTP*,
+enter the MCP address, save and select *Restart extension*. Select *Authenticate* when
+requested. A server added on one side appears on the others.
 
 ## With a developer key
 
@@ -39,7 +48,7 @@ bearer_token_env_var = "MEMBASE_API_KEY"
 ```
 
 Codex reads the variable from the environment it starts in, so `export MEMBASE_API_KEY=mbk_…`
-in your shell profile. The key's level applies, up to Full access. `http_headers` (static
+in your shell profile. The key's level applies, up to Full. `http_headers` (static
 values) and `env_http_headers` (values taken from environment variables) under the same table
 set other headers. The snippet Membase serves
 at `https://app.membase.com/plugin/clients/codex.toml` is the server alone, without the key line.
@@ -56,31 +65,31 @@ skill for its rules.
 
 ## What it can do
 
-With consent: `get_capabilities`, `search_memories`, `list_memories`, `get_memory`, `list_media`, `get_media`, `search_media` and, when ticked, `list_profile_facts`; nothing
-that writes. With a key: the key's level, up to Full access; the tools per level are on
+What its access level allows, the same with consent or a key: Read, Read & write or Full.
+The tools per level are on
 [Any MCP client](/connect/clients/membase-mcp/#what-a-connected-client-sees).
 
 ## Which Memories it uses
 
 An empty list of memories means no Memory is switched on for this connection. Switch one on
-under **Uses** on Codex's page in Connect (with a key: on the key's page), or under **Use in**
-on the Memory.
+under **Memories it can use** on Codex's page in Connect (with a key: on the key's page), or
+under **Use in** on the Memory.
 
 Codex and the ChatGPT connector register with Membase under the same client name. Membase
-tells them apart and shows two tiles on Connect; each has its own **Uses** switches and its
-own **Disconnect…**.
+tells them apart and lists them as two apps on Connect; each has its own page, its own
+switches and its own **Revoke…**.
 
 ## Remove it
 
-`codex mcp remove membase`, then **Disconnect…** on Codex's page in Connect or **Revoke…**
-the key.
+`codex mcp remove membase`, then **Revoke…** Codex's connection, or the key, on its page in
+Connect.
 
 ## If something looks wrong
 
 | It says | What it means | Do |
 |---|---|---|
 | `codex mcp list` shows the server without authorization | consent not completed | `codex mcp login membase` |
-| it can use no memories | connected, no Memory switched on | **Uses** on Codex's page in Connect |
-| a write is refused | the connection is consent-minted (read-only), or the key is Read | give Codex a Read & write key through `bearer_token_env_var` or the skill |
-| Membase fails to connect with `bearer_token_env_var` | `MEMBASE_API_KEY` is not set where Codex starts, or the key is unknown, expired or revoked: the server answers `401 invalid_token` to every request | export the variable; or mint a new key and update it |
+| it can use no memories | connected, no Memory switched on | **Memories it can use** on Codex's page in Connect |
+| a write is refused | the connection or key is at Read | raise it to **Read & write** under **Access** on its page |
+| Membase fails to connect with `bearer_token_env_var` | `MEMBASE_API_KEY` is not set where Codex starts, or the key is unknown, expired or revoked: the server answers `401 invalid_token` to every request | export the variable; or create a new key and update it |
 | the extension does not see the server | it was added before the extension restarted | *Restart extension*, then *Authenticate* |

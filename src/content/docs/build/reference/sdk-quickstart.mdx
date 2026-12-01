@@ -95,8 +95,8 @@ SDK takes that key and nothing else.
 
 If you have used a memory API where you tag content with a *container tag* per end user and
 one master key reaches them all: that is not this. No request names a Memory. Reads cover
-every Memory the key reaches, and writes land in the key's **write target**: the one text
-Memory it reaches. A Memory is one of the person's own topics, not a tenant, and answers name
+every Memory the key reaches, and writes land in the key's **write target**: the Memory chosen
+under **Writes go to** on the key, or the only text Memory it reaches. A Memory is one of the person's own topics, not a tenant, and answers name
 it only for attribution (`memory_name`). A product that serves many people gives each of them
 their own Membase account, and reaches their memory with their own key or their own consent. See [Multi-user Isolation](/build/guides/multi-user-isolation/).
 
@@ -247,7 +247,7 @@ client.memories.forget("mem_…", confirm=True)
 
 client.profile_facts.list(limit=50)             # the profile tick on the key; newest first, each with source_kind
 client.profile_facts.add("Prefers dark mode.")  # Read & write; the fact, and created: false if it was already there
-client.profile_facts.forget("pf_…", confirm=True)   # Full access
+client.profile_facts.forget("pf_…", confirm=True)   # Full
 
 client.documents.list(kind="file")              # newest first; kind is "file" or "note"
 client.documents.get("doc_…")                   # with learning: [{memory_name, status}]
@@ -303,7 +303,7 @@ with `documents.delete`. `memories.forget` takes the `mem_…` id of a learned f
 `memories.list`, `memories.get` or a search hit of `type: "memory"`; the material it was
 learned from stays.
 
-`delete` and `forget` need a key at **Full access** (`profile_facts.forget` also the profile tick). Without `confirm` nothing changes and the
+`delete` and `forget` need a key at **Full** (`profile_facts.forget` also the profile tick). Without `confirm` nothing changes and the
 call raises `ConfirmationRequiredError` (HTTP `428 confirmation_required`), whose `details`
 name the target (`id`, `verb`, …) and carry a `how` sentence to relay to the person. Pass
 `confirm` only after they agreed; from a developer key that counts as the owner's confirmation.
@@ -316,14 +316,14 @@ One class per HTTP status, all carrying the API's error envelope: `code` (which 
 | Status | Class | When |
 |---|---|---|
 | 400 | `BadRequestError` | `code: validation`, from the service's own checks: an empty `q`, both or neither of `content` and `url`, a list `limit` outside 1–1000 |
-| 401 | `AuthenticationError` | no bearer at all |
+| 401 | `AuthenticationError` | no bearer at all, or a consent token (MCP only) |
 | 403 | `PermissionDeniedError` | `code: unauthorized`: an unknown, expired or revoked key, or a verb above its level |
 | 404 | `NotFoundError` | an id that is not this key's to read: unknown, deleted, outside its reach or of the wrong type all answer alike |
 | 409 | `ConflictError` | a conflicting write; retried automatically, then raised |
 | 422 | `WriteTargetRequiredError` | `code: write_target_required`: a write from a key that reaches several text Memories and has no write target. Nothing was written; the key's owner decides where its writes go, no request can |
-| 422 | `UnprocessableEntityError` | `code: validation` for a body the API cannot take: an unknown field (a `container`, a `metadata`), a missing or mistyped field, a search `limit` outside 1–50. `code: capability_unavailable`: the account's memory cannot run a turn here (no agent container, no model). Read `code`, not only the status |
+| 422 | `UnprocessableEntityError` | `code: validation` for a body the API cannot take: an unknown field (a `container`, a `metadata`), a missing or mistyped field, a search `limit` outside 1–50. `code: capability_unavailable`: the account's memory cannot run a turn here (no agent container, no model), or, with `details.reason: "dormant"`, the account's paid plan has ended. Read `code`, not only the status |
 | 428 | `ConfirmationRequiredError` | `code: confirmation_required`: a removal without `confirm`; nothing changed |
-| 429 | `RateLimitError` | the account's concurrent-turn cap (two agent turns at once), the service-wide ceiling on turns running at once (`details.scope: "process"`), or the per-token request limiter (`details.limit_per_min`); no `Retry-After` is sent; retried automatically with backoff, then raised. The per-token limiter covers every call, `search` and `add` included; the two-turn cap does not reach them. `add` and `memories.add` also raise it with `code: quota_exceeded` when the account's storage is full or its plan is not active; retrying does not help |
+| 429 | `RateLimitError` | the account's concurrent-turn cap (two agent turns at once), the service-wide ceiling on turns running at once (`details.scope: "process"`), or the per-token request limiter (`details.limit_per_min`); no `Retry-After` is sent; retried automatically with backoff, then raised. The per-token limiter covers every call, `search` and `add` included; the two-turn cap does not reach them. `add` and `memories.add` also raise it with `code: quota_exceeded` when the account's storage is full or its plan is not active, and a marketplace credential's `search` when its searches for the period are used up; retrying does not help |
 | 5xx | `InternalServerError` | retried automatically, then raised |
 | — | `APIConnectionError`, `APITimeoutError` | the request never got an answer |
 
@@ -380,7 +380,7 @@ try {
 * **Reach is account state.** The Memories a key may use are switched on the Connect page. A key narrowed there stops reading a Memory on its very next call, with the same token: searches and lists leave it out, and its ids answer `404`.
 * **No request names a Memory.** There is no `container` to pass; sending one is a `422`. Writes go to the key's write target.
 * **Confirm means the person agreed.** Never pass `confirm` on your own initiative.
-* **Writes are raw material.** `add` hands bytes to the write target's folder; its agent reads them in the next learning turn.
+* **Writes are raw material.** `add` hands bytes to the write target's folder and starts a learning run; search finds them once it has read them. When the account's AI credits are used up, the receipt's `learning` entry says `reason: "credits_used_up"` and the bytes wait unlearned.
 * **Do not store to filter later.** There are no server-side metadata filters on search; put what matters in the content, and use `custom_id` for your own bookkeeping.
 * **The token stays out of logs.** Log the key's hint (`mbk_7f3a92d1…`) from the key's page, never the token.
 
@@ -395,18 +395,18 @@ try {
 | `memories.list(limit=)` | `GET /v1/memories` | `list_memories` | Read |
 | `memories.get(id)` | `GET /v1/memories/{id}` | `get_memory` | Read |
 | `memories.add(content, title=)` | `POST /v1/memories/add` | `add_memory` | Read & write |
-| `memories.forget(id, confirm=True)` | `POST /v1/memories/{id}/forget` | `forget_memory` | Full access |
+| `memories.forget(id, confirm=True)` | `POST /v1/memories/{id}/forget` | `forget_memory` | Full |
 | `profile_facts.list(limit=)` | `GET /v1/profile-facts` | `list_profile_facts` | Read + profile tick |
 | `profile_facts.add(content)` | `POST /v1/profile-facts/add` | `add_profile_fact` | Read & write + profile tick |
-| `profile_facts.forget(id, confirm=True)` | `POST /v1/profile-facts/{id}/forget` | `forget_profile_fact` | Full access + profile tick |
+| `profile_facts.forget(id, confirm=True)` | `POST /v1/profile-facts/{id}/forget` | `forget_profile_fact` | Full + profile tick |
 | `documents.list(kind=, limit=)` | `GET /v1/documents` | `list_documents` | Read |
 | `documents.get(id)` | `GET /v1/documents/{id}` | `get_document` | Read |
-| `documents.delete(id, confirm=True)` | `POST /v1/documents/{id}/delete` | `delete_document` | Full access |
+| `documents.delete(id, confirm=True)` | `POST /v1/documents/{id}/delete` | `delete_document` | Full |
 | `media.list(limit=)` | `GET /v1/media` | `list_media` | Read |
 | `media.get(id)` | `GET /v1/media/{id}` | `get_media` | Read |
 | `media.file(id, thumb=, range=)` | `GET /v1/media/{id}/file`, `…/thumbs/{name}` | — (REST only) | Read |
 | `media.search(q, kind=, limit=)` | `POST /v1/media/search` | `search_media` | Read |
-| `media.delete(id, confirm=True)` | `POST /v1/media/{id}/delete` | `delete_media` | Full access |
+| `media.delete(id, confirm=True)` | `POST /v1/media/{id}/delete` | `delete_media` | Full |
 
 The TypeScript names are the same in camelCase (`profileFacts.list`). The MCP server offers the
 same operations under the protocol tool names, with the same arguments and answers, so a model
@@ -416,7 +416,7 @@ a Memory, over MCP or REST.
 ## Without the SDK
 
 Any HTTP client works. The OpenAPI document types the request bodies only: every response is
-an untyped JSON object, and it names no server or auth scheme, so set the base URL
+an untyped JSON object (except `GET /v1/capabilities`, which is typed), and it names no server or auth scheme, so set the base URL
 (`https://api.app.membase.com`) and the `Authorization: Bearer` header yourself:
 
 ```bash

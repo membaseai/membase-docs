@@ -25,4 +25,5 @@ such as uploaded PDFs or images, and assets are deleted permanently; the confirm
 
 You do not do it here. Open the memory that should read the folder and press **Choose** on
 *Your Files* in its Add card. The same browser opens inside the dialog, with a footer that
-connects the ticked folders. A folder the memory already reads says *reading*.
+connects the ticked folders; the memory starts learning them at once. A folder the memory
+already reads says *reading*.

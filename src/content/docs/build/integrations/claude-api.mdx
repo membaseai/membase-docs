@@ -93,9 +93,10 @@ for (const block of response.content) if (block.type === "text") console.log(blo
 
 The tool list Claude sees is the key's: a Read key offers `get_capabilities`,
 `search_memories`, `list_memories`, `get_memory`, `list_documents`, `get_document`,
-`list_media`, `get_media`, `search_media` and, with **Your profile** ticked,
-`list_profile_facts`; a Read & write key adds `add_memory`, `add_document` and, with the tick,
-`add_profile_fact`. No tool takes a Memory. To keep a conversation read-only, mint a Read key
+`list_media`, `get_media`, `search_media` (the media tools only when the key reaches a
+**Photos & videos** Memory) and, with **Your profile** ticked, `list_profile_facts`; a Read & write key
+adds `add_memory`, `add_document` and, with the tick, `add_profile_fact`. No tool takes a
+Memory. To keep a conversation read-only, mint a Read key
 for it.
 
 ## Your own tools over the SDK
@@ -199,10 +200,11 @@ for (const block of final.content) if (block.type === "text") console.log(block.
 </Tabs>
 
 
-`remember` calls `memories.add`, which lands in the key's write target: the one text Memory it
-reaches. A key that reaches several is refused with `WriteTargetRequiredError`
-(`422 write_target_required`) and nothing is written, so mint the key for the Memory this
-assistant should write to.
+`remember` calls `memories.add`, which lands in the key's write target: the Memory chosen
+under **Writes go to** on the key, or the only text Memory it reaches. A key that reaches
+several and has none chosen is refused with `WriteTargetRequiredError`
+(`422 write_target_required`) and nothing is written, so choose the Memory this assistant
+should write to when you create the key.
 
 ## Rules that hold in every shape
 

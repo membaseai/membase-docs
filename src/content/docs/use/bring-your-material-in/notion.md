@@ -6,7 +6,7 @@ description: "Connect a Notion workspace, choose pages for a Memory, learn from 
 Connect a Notion workspace, choose pages for a Memory, learn from them, and manage updates or disconnect the workspace.
 
 Use Notion pages and databases as a Memory's sources. Connecting a workspace gives Membase
-permission to find pages; choosing pages imports them; running the Memory learns from them.
+permission to find pages; choosing pages imports them; **Learn now** on the Memory learns from them.
 
 You need a Memory and permission to share the Notion pages you want it to read.
 
@@ -18,9 +18,10 @@ You need a Memory and permission to share the Notion pages you want it to read.
    shows the workspace and the pages available to it.
 3. Tick the pages or databases to read. Use **Search pages, or paste a Notion link** to find
    a specific page. Choose whether **Include subpages** should be on.
-4. Press **Add to** followed by the Memory's name. The picker closes and the source appears
-   under the Memory's Add card.
-5. Open the source and wait for its files to arrive. Return to the Memory and press **Update now**. When the run finishes, inspect **Your memory** or ask about the material.
+4. Press **Add to** followed by the Memory's name (**Save pages** if the Memory already reads
+   pages from this workspace). The picker closes and the source appears under the Memory's Add card.
+5. Adding it starts learning at once, but the first sync may still be bringing files in. Open the
+   source and wait for its files to arrive, then return to the Memory and press **Learn now**. When the run finishes, inspect **Your memory** or ask about the material.
 
 If your deployment does not offer the Notion card, use [Files](/use/bring-your-material-in/files/)
 to import an export instead. You can also connect with a Notion integration token: use
@@ -40,7 +41,7 @@ Pasting a link does not grant access to a page that the connection cannot read.
 ## Keep it up to date
 
 **Sync now** fetches the current Notion content. It does not update what the Memory knows;
-press **Update now** on the Memory afterwards, or let its [schedule](/use/automate-and-troubleshoot/schedules/) run.
+press **Learn now** on the Memory afterwards, or let its [schedule](/use/automate-and-troubleshoot/schedules/) run.
 **Pause** on the source stops its syncing; **Resume** starts it again. Pausing a source and
 pausing a Memory's schedule are separate controls.
 
@@ -59,6 +60,6 @@ Disconnecting Notion is not a request to forget what it previously supplied.
 |---|---|
 | No pages shared with Membase yet | Use **Update page access**, share the required pages, then refresh the list. |
 | A page is absent | Check the selected workspace and that the connection has permission to read it. |
-| Files arrived but answers have not changed | Run the Memory; syncing alone does not teach it. |
+| Files arrived but answers have not changed | Press **Learn now** on the Memory; syncing alone does not teach it. |
 | Needs reauthorization | Use **Reauthorize** on the source and finish authorization again. |
 | Sync failed | Open the source's error, check page access, and press **Retry** on the source. |

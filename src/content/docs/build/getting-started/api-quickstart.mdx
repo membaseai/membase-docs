@@ -10,20 +10,22 @@ Use Python, TypeScript or curl to add a document, wait until the Memory has lear
 This walkthrough adds one note to a Memory, waits for learning to finish, and searches for
 what it said. Choose Python, TypeScript or curl; each follows the same sequence.
 
-You need a Membase account, a Memory you can write to, and a working model with available
-turns. Create a Memory in the [app quickstart](/use/getting-started/quickstart/)
-and check [AI Setup](/use/account-and-models/ai-setup/) if a run cannot use a model.
+You need a Membase account, a Memory you can write to, and AI credits left (or your own AI
+connected under AI Setup) so the Memory can learn. Create a Memory in the
+[app quickstart](/use/getting-started/quickstart/) and check
+[AI Setup](/use/account-and-models/ai-setup/) if a run cannot use a model.
 
 ## 1. Create a key
 
-In the app, open **Connect › Skills › Manage keys › Create key**. Name the key, choose
-**Read & write**, and select exactly one Memory under **Memory access** for this walkthrough.
-Choose an expiry and create the key. Copy the token while it is shown; it is shown only once.
-The profile permission is optional and is not needed for this example.
+In the app, open **Connect**, then the **Developer keys** tab, and select **Create key**. Name
+the key and keep **Read & write**. Under **Memory access**, the key reaches all your memories
+by default; if it reaches more than one, choose the Memory for this walkthrough under
+**Writes go to**. Choose an expiry and select **Create key**. Copy the token while it is
+shown; it is shown only once. **Your profile** is optional and is not needed for this example.
 
-One Memory matters: no request names a Memory, so a write lands in the key's write target, the
-one text Memory it reaches. A key that reaches several is refused with
-`422 write_target_required` and nothing is written.
+The write target matters: no request names a Memory, so a write lands in the Memory chosen
+under **Writes go to** (or the only text Memory the key reaches). A key that reaches several
+and has none chosen is refused with `422 write_target_required` and nothing is written.
 
 ```bash
 export MEMBASE_API_KEY="mbk_…"
@@ -40,7 +42,9 @@ it does not promise that learning has finished. Read `documents.get(id)` until e
 its `learning` is `succeeded` before searching for the new content. The status is `pending`
 while it waits for a run, `processing` while one reads it and `failed` when the run failed. The
 examples stop on a failed learning run and have a polling limit, so they cannot wait
-indefinitely.
+indefinitely. If an entry stays `pending` with `reason: "credits_used_up"`, the account's AI
+credits are used up: the document is kept, and learning starts again once the owner chooses a
+plan or connects their own AI.
 
 
 <Tabs syncKey="lang">
@@ -191,8 +195,8 @@ latest **Report**.
 
 Re-running this example with the same `custom_id` does not add a second copy: the receipt
 names the document already there. If learning was
-deferred or failed, fix the cause and run **Update now** in the app; resending the same document
-is not a way to force another learning run. See [API troubleshooting](/build/reference/troubleshooting/).
+deferred or failed, fix the cause and select **Learn now** on the Memory's page; resending the
+same document is not a way to force another learning run. See [API troubleshooting](/build/reference/troubleshooting/).
 
 ## Next steps
 

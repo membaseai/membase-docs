@@ -6,9 +6,9 @@ description: "LoCoMo, LongMemEval_S and DMR results for the local Membase engine
 LoCoMo, LongMemEval_S and DMR results for the local Membase engine (membase-core), with the method behind each number.
 
 This report covers `membase-core`, the engine that `pip install 'membase-ai[local]'`
-runs on your machine. The hosted Membase service does not run this engine today, so these
-scores and latency figures are not measurements of the hosted Membase API, account startup,
-or an end-to-end app task.
+runs on your machine. The hosted Membase service runs the same engine inside your account, but
+with its own models and settings, so these scores and latency figures are not measurements of
+the hosted Membase API, account startup, or an end-to-end app task.
 For hosted search behavior and timeouts, see [How Membase works](/build/concepts/how-membase-works/)
 and [API troubleshooting](/build/reference/troubleshooting/).
 

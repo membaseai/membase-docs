@@ -1,81 +1,89 @@
 ---
 title: "Marketplace"
-description: "Browse skills and memory listings, manage purchases and subscriptions, and publish a memory listing."
+description: "Browse skills and listed memories, manage your purchases and subscriptions, and list a memory."
 ---
 
-Browse skills and memory listings, manage purchases and subscriptions, and publish a memory listing.
+Browse skills and listed memories, manage your purchases and subscriptions, and list a memory.
 
-Browse published skills and memories. Check the listing type, included access, price and
-usage allowance before purchasing.
+Browse skills and listed memories. Check the listing type, what it offers, its price and the
+number of searches per 30 days before subscribing.
 
 ![Marketplace, Memory tab](/images/shots/marketplace-memory.png)
 
-1. **Browse.** Search the catalog and open a listing to review its details.
-2. **Your listings.** Manage the memories you offer. **List a memory** creates a listing.
-3. **Purchases & subscriptions.** View what you have bought or subscribed to.
+Marketplace has four tabs:
 
-The **Skills | Memory** switch selects the catalog.
+1. **Memory.** Search the listed memories and open one to review its details.
+2. **Skills.** Browse skills, or see your own under **Your skills**.
+3. **Your listings.** Manage the memories you list. **List a memory** creates a listing.
+4. **Purchases.** What you have bought or subscribed to.
 
 ## Memory listings
 
-A listing sells a **Memory, as search**. The buyer's AI searches it and gets the passages that
-match, as it would search a Memory of its own. It cannot list the Memory out whole or open its
-files and documents, never writes to it, and reaches no other Memory of the seller's. Two earlier kinds are no longer offered
-but still show for the people who bought them:
+A listing sells a **memory, as search**. The subscriber's AI searches it and gets the passages
+that match, as it would search a memory of its own. It cannot list the memory out whole or open
+its files and documents, never writes to it, and reaches no other memory of the seller's. Two
+earlier kinds are no longer offered but still show for the people who bought them:
 
 | Type | What you receive |
 |---|---|
-| Memory (search) | A credential that may only search that one Memory: `search_memories` (and `search_media` for photos and video) over MCP, `POST /v1/search` over REST. Matching passages, never the whole Memory or its files. Valid 30 days per payment, with the number of searches per period shown on the listing; renew to continue |
-| Snapshot (no longer offered) | A copy of the listed items at purchase time; later seller edits do not update it |
+| Memory (search) | Access that may only search that one memory: `search_memories` (and `search_media` for photos and video) over MCP, `POST /v1/search` over REST. Matching passages, never the whole memory or its files. Valid 30 days per payment, with the number of searches per 30 days shown on the listing; renew to continue |
+| Snapshot (no longer offered) | A frozen copy of the listed entries at purchase time; later seller edits do not change it |
 | Live memory (no longer offered) | Read access to the seller's memory for the subscription period |
 
-![The seller's Memory stays in the seller's account and the memory engine searches it; the listing sells it as search; each subscriber searches with their own credential and gets matching passages, never the whole Memory; unlisting cuts every subscriber off at once](/images/figures/agent-endpoint.svg)
+![The seller's memory stays in the seller's account and Membase searches it; the listing sells it as search; each subscriber searches with their own access and gets matching passages, never the whole memory; deleting the listing cuts every subscriber off at once](/images/figures/agent-endpoint.svg)
 
-Every search checks the purchase: it must be active and unexpired, the listing not suspended,
-and the period's questions not used up. If any of these fails, the question is refused. A listing
-bought earlier as an agent endpoint is now answered by its Memory the same way.
+Every search checks the subscription: it must be active and unexpired, the listing not
+suspended, and the period's searches not used up. If any of these fails, the search is refused.
+When the searches are used up, it says *This subscription's N searches for the period are used
+up; they renew when the next period starts.*
 
-Open a listing and read **Included access** for its specific terms. Live access can be
-revoked by the seller; a paid period does not guarantee access after the seller revokes it.
+Open a listing to read what it offers, its samples and its price. The seller can revoke
+access; a paid period does not guarantee access after the seller revokes it.
 
-### Buying
+### Subscribing
 
-Choose the purchase or subscription action shown on the listing. Review the confirmation,
-including any usage limit. Paid listings open a payment step; the purchase is
-complete only after payment succeeds. Live paid access is valid for the period shown, and
-renewal requires another payment.
+Press **Subscribe** on the listing. Review the confirmation, including the search limit. Paid
+listings open your wallet to sign a USDC payment; the subscription starts only after payment
+succeeds. It lasts 30 days, and renewing takes another payment (**Renew**).
 
-![Purchases and subscriptions](/images/shots/marketplace-subscriptions.png)
+Once you subscribe, tick the memory on a developer key in **Connect**, and that key's searches
+include it. Each search counts against the period. When the subscription ends, is canceled, or
+the seller revokes it, the key stops reaching it at its next search; your own memories keep
+answering.
 
-Use **Purchases & subscriptions** to review status and access dates, open snapshot items,
-or manage an available credential. Use the actions offered for that listing type.
+![Purchases](/images/shots/marketplace-subscriptions.png)
+
+Use **Purchases** to review status and access dates, and open snapshot entries.
 
 A subscription also appears as a *Subscribed* tile on your Memory page:
 
 ![A subscribed memory](/images/shots/memory-subscribed.png)
 
-Its page shows the seller and access period. **Read by** selects which one of your agents may
-consult it; switching on another agent moves the subscription to that agent. **Read from an app** provides connection details when available. You cannot edit
-the seller's memory. Review the confirmation before unsubscribing.
+Its page shows the seller and access period. **Read by** assigns it to one of your memory flows
+(one at a time: turning on another moves it). **Read from an AI app** gives its MCP address
+when available. **Search from your code** points you to your developer keys, where you tick it.
+You cannot edit the seller's memory. Review the confirmation before **Unsubscribe…**: your
+access ends at once, and the paid period is not refunded.
 
-### Selling
+### Listing a memory
 
-1. Select **List a memory**, or open a Memory's **Settings** and select **Sell** (**List on
-   Marketplace** in the new look).
-2. Select the Memory and fill in the **Listing name**, **Description** and sample content.
-3. Set the price and usage allowance. A paid listing requires a payout account.
-4. Review the details, then select **Publish** to make the listing discoverable.
+1. Select **List a memory**, or open a memory's **Settings**, open **List on Marketplace** and
+   press **List**.
+2. Select the memory and fill in the **Listing name**, **Description** and sample.
+3. Set the price and the **Searches per 30 days**. A paid listing needs a wallet in **Paid to**.
+4. Review the details, then press **List** to put it on Marketplace.
 
 ![Listing a memory](/images/shots/marketplace-list-dialog.png)
 
-Manage listings under **Your listings**. Each row offers **Edit**, **Subscribers**, **View as a
-buyer** and **Delete**, plus **Publish** on a *draft* or **Make private** on a *live* listing;
-on the Memory's side, its **Settings** show the listing: **Edit**, then **Unlist…**. Deleting or
-unlisting a listing cuts its subscribers off at once, so review who it affects first. Deleting
-the Memory itself also takes it off the market: every listing selling it goes, and every
-subscriber loses access at once.
+Manage listings under **Your listings**: **Edit**, **Subscribers** (where you can **Revoke** one),
+**Hide** (it leaves Marketplace; current subscribers keep their access) and **Delete listing**
+(every subscriber's access is revoked immediately; the memory itself is untouched). On the
+memory's side, its **Settings** show the listing too. A new price or search limit applies to
+subscriptions bought from then on. Deleting the memory itself also takes it off Marketplace:
+every listing selling it goes, and every subscriber loses access at once.
 
 ## Skills
 
-**Browse** lists published skills. **Your skills** lists installed or published skills.
-Review a skill before installing it for use by an agent.
+Under **Skills**, **Browse** lists skills on Marketplace and **Your skills** lists the skills
+you installed or listed. Review a skill before installing it; once installed, your memory flows
+can use it.
