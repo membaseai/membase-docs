@@ -65,8 +65,8 @@ for (;;) {
 
 The same loop in Python is the SDK's `client.search(...)` and `client.memories.add(...)`
 behind two function definitions; nothing else changes. `add_memory` lands in the key's write
-target, so mint the key for the one Memory it should write to: a key that reaches several is
-refused with `422 write_target_required`.
+target, so choose the Memory it should write to under **Writes go to** when you create the key:
+a key that reaches several and has none chosen is refused with `422 write_target_required`.
 
 
 ## Rules that hold in every shape

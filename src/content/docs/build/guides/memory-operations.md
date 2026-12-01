@@ -15,7 +15,7 @@ the TypeScript and REST shapes are on the [SDKs](/build/reference/sdk-quickstart
 |---|---|---|---|
 | **Memory** | a *Memory* | one named space of memory, with the agent that keeps it and the material it reads; `text` or `media`. Named in answers (`memory_name`), never addressed in a request | — |
 | **memory** | an item on a Memory's page | one fact a Memory learned | `mem_…` |
-| **profile fact** | a line under Settings › Your profile | one standing statement about the person (name, role, a lasting preference); the account's, not a Memory's | `pf_…` |
+| **profile fact** | an entry on the **Assistant** page under Memory | one standing statement about the person (name, role, a lasting preference); the account's, not a Memory's | `pf_…` |
 | **document** | a row under a Memory's sources | one piece of raw material a Memory read: a file or page (`kind: file`), or a fact as it was said (`kind: note`) | `doc_…` |
 | **media** | a photo or video in a media Memory | one photo or video, with its moments | `med_…` |
 
@@ -35,8 +35,9 @@ caps["actions"]           # ["search", "memories.list", "memories.add", …]: wh
 ```
 
 No request names a Memory. Reads (search, lists, ids) cover every Memory the key reaches;
-writes land in the key's **write target**, the one text Memory it reaches. A key that reaches
-several text Memories is refused on a write with `422 write_target_required`
+writes land in the key's **write target**: the Memory chosen under **Writes go to** on the
+key's page, or the only text Memory it reaches. A key that reaches several text Memories and
+has none chosen is refused on a write with `422 write_target_required`
 (`WriteTargetRequiredError`) and nothing is written somewhere by guess. Sending a `container`
 is a `422` too: the API refuses fields it does not know. `capabilities()` names the Memories in
 reach by name and kind, never by id; it is not permission, and every call is still checked when
@@ -48,8 +49,8 @@ What a Memory's tile says in the app, and what it means to code:
 
 | Tile word | Meaning | In the API |
 |---|---|---|
-| *Add a source* | reads nothing yet | in reach, `list_documents` lists nothing from it |
-| *On sale* | listed on the Marketplace | buyers hold credentials that search it, and nothing else |
+| *Add a source* | nothing feeds it yet: no source, no memory flow | in reach, `list_documents` lists nothing from it |
+| *Listed* | listed on the Marketplace | buyers hold credentials that search it, and nothing else |
 | *Subscribed* | bought from someone else | search only; no fact list, no documents, no writes |
 | no word | yours, reading at least one source | in reach; searches answer from what its runs learned |
 
@@ -68,8 +69,11 @@ A search covers every Memory in reach at once, and each passage names its Memory
 (`memory_name`). Passages come most relevant first: `type: "memory"` is a learned fact and
 carries its `mem_` id (read it again with `memories.get(id)`), `type: "document"` is a passage
 from a document. `limit` is how many in all (1–50), not per Memory. `partial` names each Memory
-that could not answer (`reason: "error"`) or whose passages all lost to `limit`
-(`reason: "truncated"`); the others still answered. `mode="fast"` is one round of retrieval
+that could not answer or whose passages all lost to `limit` (`reason: "truncated"`); the
+others still answered. A Memory that could not answer says why when you can act on it, with a
+`message`: `reason: "dormant"` (the account's paid plan has ended, so its memory was not
+searched) or `reason: "quota_exceeded"` (a bought Memory whose searches for the period are
+used up). Any other failure is `reason: "error"`. `mode="fast"` is one round of retrieval
 with no model call, for recall before every turn of an agent whose own model judges what it is
 handed; the default `full` is the engine's whole retrieval.
 
@@ -89,7 +93,8 @@ them to: put what matters in the content. Search is retrieval; `ask` is an answe
 A Memory with no learned content may return no results. Check `partial` before interpreting
 an empty result: an unavailable model is a failed search, not evidence that no matching memory
 exists. Search is not held to the two-turns-at-once limit, but like every call it can answer
-`429` when the token exceeds its per-minute request limit.
+`429 · rate_limited` when the token exceeds its per-minute request limit. Searching what was
+already learned does not use AI credits.
 
 ## Facts
 
@@ -125,7 +130,7 @@ came from: `user_stated` (the owner or one of their keys said it), `imported`, o
 `source_kind`; a request cannot.
 
 `profile_facts.list` needs the profile tick on the key. With the tick, what else the key may do
-follows its level: a Read & write key may `add` a statement, a Full access key may also
+follows its level: a Read & write key may `add` a statement, a **Full** key may also
 `forget` one, with the same confirmation rule as forgetting a memory (`428` without
 `confirm=true`). Without the tick no profile operation is offered at all. Adding a statement
 that is already there keeps the one there (`created: false`). There is no editing: a correction
@@ -145,6 +150,11 @@ kind `note`. Poll `documents.get(receipt["id"])` as for a document write; accept
 completion. To remove the note, pass its `doc_` id to `delete_document`; `forget_memory` takes
 the `mem_` id of a fact the Memory learned. Needs a Read & write key.
 
+When the account's AI credits are used up, the note is still kept but not learned: its
+`learning` entry says `status: "pending"`, `reason: "credits_used_up"` and a `message` to pass
+on to the person. No AI can find the note until the owner chooses a plan, adds an API key or
+connects a Claude or ChatGPT account. The same holds for `documents.add`.
+
 ## Add a document
 
 ```python
@@ -158,7 +168,9 @@ in the account's Files, is connected as a source on the spot, and a learning run
 own; the call answers `202` with the receipt `{id, kind: "file", status, learning}`. The same
 `custom_id` again names the document already there and starts nothing, so retries are safe.
 `id` can be `null` on the `202` when the folder sync had not written the row yet; list the
-documents a moment later. Uploads are capped at 32 MiB per file, on every plan.
+documents a moment later. Uploads are capped at 32 MiB per file, on every plan. An add never
+replaces another document: a file name the upload folder already holds lands beside it as
+"name (2)".
 
 ### What the `202` becomes
 
@@ -168,8 +180,10 @@ the next run; the one in flight starts it when it ends), `processing` (a run is 
 `succeeded` or `failed`. After a successful run over that material, search can retrieve what it
 learned. A `202` alone does not guarantee that a run started: it can be deferred while the
 agent is paused or capacity is unavailable. If it ends `failed`, the document is still listed
-and still unread, and the Memory's Report says why; usually the account has no working model
-under AI Setup, or a source needs reauthorization.
+and still unread, and the Memory's **Report** says why; usually the account has no working
+model under AI Setup, or a source needs reauthorization. When the AI credits are used up, the
+entry stays `pending` with `reason: "credits_used_up"`, and the Memory's page says
+"Learning paused · AI credits used up".
 
 ### Documents
 
@@ -179,7 +193,7 @@ for d in docs:
     detail = client.documents.get(d["id"])
     print(d["id"], d["memory_name"], d["title"], [e["status"] for e in detail.get("learning") or []])
 
-client.documents.delete("doc_…", confirm=True)                    # Full access
+client.documents.delete("doc_…", confirm=True)                    # Full
 ```
 
 A document is one piece of raw material a Memory has read or will read: a file in a folder
@@ -198,13 +212,14 @@ until it has run again.
 
 A **sync** fetches raw material and stops. It runs no model, reads nothing into memory and
 never changes what a search answers. A **run** (the learning turn) is what reads the unread
-material. In the app the Memory's button says **Update now** while a source holds material
-it has not read; a schedule does the same on a cadence; `add_document` starts a run itself.
+material. In the app, adding a source starts a run, and the Memory's **Learn now** button
+starts one whenever a source holds material it has not read; a schedule does the same on a
+cadence; `add_document` starts a run itself.
 "Unread" is decided by versions, not clocks: a sync that changed nothing, or a run on another
 Memory, cannot make this one look up to date.
 
-`add_document` normally starts learning without a schedule; if it is deferred, use the
-Memory’s next run after fixing the cause. A schedule
+`add_document` normally starts learning without a schedule; if it is deferred, fix the
+cause and select **Learn now** on the Memory's page. A schedule
 matters for material that arrives without a call: a folder the person keeps adding to, a
 Notion selection that changes. When a schedule fires, nothing changes in the API except the
 memory itself: `learning` turns `succeeded` and the next search answers from what the run
@@ -219,7 +234,7 @@ hits = client.media.search("someone skiing", kind="video")
 for m in hits["items"]:
     print(m["memory_name"], m["filename"], [(x["t"], x["text"]) for x in m["moments"]])
 client.media.get("med_…")                            # one item with all its moments
-client.media.delete("med_…", confirm=True)           # Full access
+client.media.delete("med_…", confirm=True)           # Full
 ```
 
 A media Memory holds photos and videos, apart from documents and facts: `search` and the fact
@@ -267,16 +282,16 @@ client.documents.delete("doc_…", confirm=True)    # {"id": "doc_…", "status"
 a search hit of `type: "memory"`. A note added with `add_memory` is a document; remove it with
 `delete_document`.
 
-Both need a Full access key (as do `media.delete` and `profile_facts.forget`, the latter with
+Both need a key at **Full** (as do `media.delete` and `profile_facts.forget`, the latter with
 the profile tick), and even then they do not run on a bare call: without
 `confirm=true` nothing changes and the answer is `428 confirmation_required`
 (`ConfirmationRequiredError`), naming the target by its public id and carrying a `how`
 sentence to relay to the person. Pass `confirm=true` only after they agreed; from a developer
 key that counts as the owner's confirmation. Forgetting a fact leaves the material it was
 learned from; deleting a document withdraws it and what every Memory learned from it (the file
-goes to the Files trash). A consent-minted client is never offered these verbs at
-all: its token is read-only, so from an AI app the call is refused with `403 · unauthorized ·
-token missing required scope`, not answered with the sentence. What is
+goes to the Files trash). An AI app cannot carry a removal out: below **Full** the call is
+refused with `403 · unauthorized`, and at **Full** it always answers `428`, with a `how`
+sentence asking the person to confirm in the Membase app. What is
 forgotten or deleted is gone from the next search; nothing on the platform caches it.
 
 Deleting a Memory, a source's imported material or the account has no agent-protocol verb;
@@ -297,15 +312,16 @@ is no separate rules call.
 
 | The person | Code sees |
 |---|---|
-| selects **Update now**, or a schedule fires | documents' `learning` turns `succeeded`; the next search answers from the run |
-| switches a Memory off for the key under **Use in** | on the very next call, same token, searches and lists leave it out and its ids answer `404`; if the key is left with one text Memory, that one becomes its write target |
-| lowers the key's access | `403 · not in this agent's capability profile` on the verbs above it |
+| adds a source, selects **Learn now**, or a schedule fires | documents' `learning` turns `succeeded`; the next search answers from the run |
+| switches a Memory off for the key under **Use in** | on the very next call, same token, searches and lists leave it out and its ids answer `404`; if the key is left with one text Memory, that one becomes its write target; if its write target left the reach, writes answer `422 write_target_required` until the owner picks one under **Writes go to** |
+| changes the key's access level | the next call, same token, has the new level: a verb above it answers `403 · unauthorized`; a raised level can write at once |
 | revokes the key, or it expires | `403 · unauthorized` on every call; mint another |
 | removes a source | its documents stop being listed; what was learned stays until the Memory is deleted |
 | deletes the Memory | its `memory_name` no longer appears; searches no longer answer from it |
 | has no working model for its agent | a failed turn, surfaced as `422 · capability_unavailable` or a search entry in `partial` (`reason: "error"`); stored memory remains, documents may wait unread. Read `code` on a `422`: `validation` there is a request the API cannot take, and `write_target_required` a write with nowhere to land, not a model problem |
-| is on the free plan with its free turns spent | `422 · capability_unavailable` with `details.reason: "dormant"` until they bring a model or move to a paid plan |
-| already has two agent turns running, or a token exceeds its per-minute request limit | `429 · rate_limited`. The turn limit hits agent turns (search is not held to it; `add_document` never is, its learning waits as `pending`); the per-minute limit hits any call, search and `add_document` included. No `Retry-After` is sent; the SDK backs off and retries twice |
+| has used up its AI credits | what was learned stays searchable; a write is kept but not learned (`reason: "credits_used_up"` on its receipt) until they choose a plan, add an API key or connect a Claude or ChatGPT account |
+| is on a paid plan whose period has ended | `422 · capability_unavailable` with `details.reason: "dormant"` until they renew; a search names each Memory in `partial` with `reason: "dormant"` instead of answering nothing. Deleting and forgetting still work |
+| already has two agent turns running, or a token exceeds its per-minute request limit | `429 · rate_limited`. The turn limit hits agent turns (search is not held to it; `add_document` never is, its learning waits as `pending`); the per-minute limit (per token) hits any `/v1` call, search and `add_document` included; calls over MCP are not counted against it. No `Retry-After` is sent; the SDK backs off and retries twice |
 
 ## Rules of the road
 

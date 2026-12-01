@@ -5,7 +5,68 @@ description: "New features and significant updates for Membase users and develop
 
 New features and significant product changes, newest first.
 
+## December 2026
+
+**Conversations can always be continued (1 Dec).** A conversation on Home no longer ends.
+**Archive** moves it out of the list; it stays readable, and sending to it continues it.
+**Unarchive** brings it back. [Home](/use/use-your-assistant/home/).
+
+**Storage counts your memories and data (1 Dec).** Storage now counts only two things: your
+memories (**Memory**) and your files and conversations (**Data**), and **Plan & usage** shows that
+same figure. Deleting files frees space
+at once. [Settings](/use/account-and-models/settings/).
+
 ## November 2026
+
+**AI credits, and learning pauses when they run out (30 Nov).** Your plan's allowance is now
+called AI credits. When they are used up, your memories stay readable, but learning pauses and
+the memory's status reads *Learning paused · AI credits used up*. Connect your own AI in
+**AI Setup** or choose a plan to continue. For developers, a write accepted in that state
+returns `learning.reason: "credits_used_up"`.
+[Settings](/use/account-and-models/settings/).
+
+**Learning follows your AI (30 Nov).** Memories now learn on the same AI your assistant uses: your
+Claude account, your ChatGPT account or your own model key. In **AI Setup**, **Memory learning**
+lets you choose **Your AI** or the **Membase model**, which uses your AI credits.
+[AI Setup](/use/account-and-models/ai-setup/).
+
+**Adding a source starts learning (30 Nov).** When you add a source to a memory, it starts
+learning right away (*Source added. Learning now.*). The memory's button is now **Learn now**.
+[Memory](/use/manage-your-memory/memory/).
+
+**One kind of connection for AI apps and developer keys (30 Nov).** **Connect** has two tabs,
+**AI apps** and **Developer keys**. Approving an AI app uses the same form as creating a key: you
+choose its memories and its level, and a connected app can now save memories at **Read & write**.
+Apps and keys share one detail page, where a change of level applies at once.
+[Connect](/use/manage-your-memory/connect/).
+
+**A four-step setup guide (30 Nov).** The setup guide now has four steps: *Add something*,
+*Watch it learn*, *Ask it here* and *Ask in your AI app*. Until you finish it, the sidebar keeps
+the less-used pages under **More**. [Setup guide](/use/getting-started/first-run-guide/).
+
+**A new look, and Studio holds your memory flows (30 Nov).** The app has a redrawn sidebar,
+account menu and sign-in page. The former Agents and Schedules pages are now Studio's
+**Memory flows** and **Schedules** tabs. [Memory flows](/use/advanced/agents/).
+
+**Photos & videos memories for everyone (30 Nov).** Any account can make a memory that learns
+the photos and videos in its sources.
+
+**Paying for a plan (30 Nov).** Pay for a plan by card as well as USDC, turn renewal off with
+**Turn off auto-renewal** in Settings, and receive billing emails.
+[Settings](/use/account-and-models/settings/).
+
+**One name for each thing (30 Nov).** The app now uses the same words everywhere: *AI credits*,
+*plan* for your Membase plan, *Claude account* or *ChatGPT account* for a provider sign-in, and
+*memory flow* for a canvas in Studio.
+
+**The old protocol is gone (30 Nov, developers).** The routes `/v1/containers`, `/v1/profile`
+and `/v1/rules` and the retired `memory_*` MCP tools have been removed; use the memory API.
+Retired tool names are no longer listed or callable; a key created under an old name keeps
+the current tool it stands for.
+[API reference](/build/reference/api-reference/).
+
+**Annual plans (26 Nov).** Each paid plan can also be billed yearly, for ten months' price.
+See [membase.com/pricing](https://membase.com/pricing).
 
 **The Python packages are `membase-ai` and `membase-core` (22 Nov).** Install
 `pip install membase-ai` (and `'membase-ai[local]'` for the local engine). The import is still

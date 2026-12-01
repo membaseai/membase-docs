@@ -1,34 +1,37 @@
 ---
 title: "Home"
-description: "Your conversation with the Assistant: the rail, the entry cards, the composer, and the remote channel."
+description: "Your conversation with the Assistant: the rail, the entry cards, the composer, and the Telegram chat."
 ---
 
-Your conversation with the Assistant: the rail, the entry cards, the composer, and the remote channel.
+Your conversation with the Assistant: the rail, the entry cards, the composer, and the Telegram chat.
 
 Home is your conversation with the Assistant. Everything else in the product feeds this page.
 
 ![Home](/images/shots/home-anatomy.png)
 
-1. **Navigation.** The left rail. Flat items first, then a *Capabilities* group.
-2. **New conversation.** Starts a draft row at the top of the rail. The first message turns it
-   into the real conversation.
+1. **Navigation.** The left rail. Flat items first, then a *Build & connect* group. Until the
+   setup guide is done, some rows wait under **More**.
+2. **New conversation.** Starts a draft row at the top of the conversation list. The first
+   message turns it into the real conversation.
 3. **Entry cards.** **Create memory**, **Marketplace**, **Connect AI** and **View agents**
-   open their respective pages or setup steps. **Quick actions** below them provides shortcuts
-   for adding content and using your memory.
-4. **The composer.** The conversation box; its placeholder reads *Message <assistant name>…* and
+   open their pages. **Your memories** below them shows your most recently updated memories,
+   with **View all**.
+4. **The composer.** The conversation box; its placeholder reads *Message your assistant…* and
    `@` mentions a memory or file. Enter sends, Shift+Enter breaks a line.
-5. **Setup guide.** Replays the first-run guide from its name card.
+5. **Setup guide.** The compass button replays the first-run guide.
 
 ## The conversation rail
 
-The rail lists your conversations grouped by day: Today, Yesterday, Previous 7 days, Older.
-Each row's menu offers **Rename**, **Branch** and **End**. Ended conversations fold away at the
-bottom; they stay readable and the assistant can still search them, but they take no more turns.
-Their menu offers **Delete conversation**, which asks for confirmation.
+**Conversations** lists your conversations grouped by day: Today, Yesterday, Previous 7 days,
+then by month. **Search conversations** filters them by title. Each row's menu offers
+**Rename**, **Branch**, **Archive** and **Delete conversation**. Archived conversations fold
+away under **Archived** at the bottom; they stay readable, and sending a message to one
+continues it. Their menu offers **Unarchive** and **Delete conversation**, which asks for
+confirmation.
 
-At the foot of the rail, **Remote** holds the assistant's Telegram chat. **Connect Telegram**
-opens the connection steps; once connected, the row opens a read-only view of that chat. See
-[Telegram](#telegram) below.
+At the foot of the rail, **Telegram** holds the assistant's Telegram chat. **Connect Telegram**
+opens the connection steps; once connected, the row reads *Telegram · @yourbot* and opens a
+read-only view of that chat. See [Telegram](#telegram) below.
 
 ## The box
 
@@ -47,10 +50,12 @@ source, the memories to consult, and the skills. Send is at the right.
 
 ![A conversation](/images/shots/home-conversation.png)
 
-1. **Your message.** In a bubble on the right, beside your account disc.
-2. **The answer.** Rendered under the assistant's mark and name. When it comes from your
-   memory, the assistant says so and names the page it read.
-3. **Activity.** Folded under the answer: which tools ran, including the memory it recalled.
+1. **Your message.** In a bubble on the right.
+2. **The answer.** Rendered under the assistant's mark and name, and it says which memory it
+   comes from. When the turn was counted reading a memory, *Searched* under it names that memory.
+
+When the assistant ran tools during the turn, a folded **activity** line under the answer lists
+them. A turn that only read your memory, which the assistant does before it answers, has none.
 
 A day separator heads each day; answers also show their time beside the assistant's name. Hovering a message shows **Copy**, **Retry**,
 **Edit & resend** and **Branch**. Under an answer you may also see memory traces such as
@@ -59,14 +64,14 @@ answer lands while you have scrolled up.
 
 ## Assistant settings
 
-The ⚙ **Assistant settings** button beside **Remote**, at the foot of the conversation rail,
+The **Assistant settings** button (the sliders icon) beside **Telegram**, at the foot of the conversation rail,
 opens its settings as a dialog over the conversation (`/?settings=assistant` opens it too). One
-scroll, no tabs, every field saved as it changes: name, instructions, memories, skills, its
-Telegram chat, and the model card (which source answers and which model).
+scroll, no tabs, every field saved as it changes: the model card (which source answers and
+which model), name, instructions, memories, skills, and its Telegram chat.
 
 ## Telegram
 
-Use the **Remote** row below the conversation list to open a connected Telegram chat or
+Use the **Telegram** row below the conversation list to open a connected Telegram chat or
 connect a new one. It shares the assistant's memory but keeps a separate conversation.
 The [Telegram guide](/use/use-your-assistant/telegram/) covers setup, scheduled results and disconnection.
 
@@ -75,7 +80,7 @@ The [Telegram guide](/use/use-your-assistant/telegram/) covers setup, scheduled 
 | Verb | Effect | Reversible |
 |---|---|---|
 | **New conversation** | opens a conversation | – |
-| **End** | closes it; still readable and searchable | no more turns |
+| **Archive** | moves it under **Archived**; still readable, and sending to it continues it | yes, **Unarchive** |
 | **Delete conversation** | deletes the transcript; previously saved memory is retained | **no** |
 
 ## If something looks wrong
@@ -84,7 +89,8 @@ Look up the word on screen.
 
 | It says | What it means | Do |
 |---|---|---|
-| *AI is unavailable* | no model source | press **Open AI Setup**, then **Connect** a key or a subscription |
+| *AI is unavailable* | no model source | press **Open AI Setup**, then **Connect** a model key or a Claude or ChatGPT account |
+| *Your AI credits are used up.* | the Membase model's AI credits are spent (a paid plan's for this period; the Free plan's 50 are one-off) | **Choose a plan**, **Add a model key**, or **Connect Claude or ChatGPT** |
 | the reply spins | first reply after a quiet period wakes the assistant | wait; if it does not land, **Retry** |
 | *New reply* pill | an answer landed while you scrolled up | click it |
 

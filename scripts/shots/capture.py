@@ -48,6 +48,9 @@ def _suites() -> Path:
             "capture.py needs a membase-suites checkout: set MEMBASE_SUITES to its root "
             f"(got {raw or 'nothing'}; expected tests/test_ui_browser.py under it)"
         )
+    # The product refuses unknown MEMBASE_* settings at startup, and the local server inherits
+    # this environment; MEMBASE_SUITES is this script's, so it stops here.
+    os.environ.pop("MEMBASE_SUITES", None)
     return root
 
 
@@ -80,8 +83,8 @@ class Shot:
     route: str
     wait: str
     marks: list[Mark] = field(default_factory=list)
-    # clip: a selector whose box (plus padding) becomes the image — dialogs and cards; the
-    # whole viewport when empty.
+    # clip: a selector whose matches' combined box (plus padding) becomes the image — dialogs
+    # and cards; the whole viewport when empty.
     clip: str = ""
     dim: bool = False
     before: list = field(default_factory=list)  # callables (page, ctx) run after `wait`
@@ -292,9 +295,9 @@ def open_conversation(page, ctx):
     rows = page.locator("[data-testid='conversation-row']")
     if not rows.count():
         raise RuntimeError("no conversation on this account")
-    # The seed's first question gets the answer worth showing (a decision recalled with its
-    # reason); the rail lists newest first, so pick it by title when it is there.
-    preferred = rows.filter(has_text="categorise")
+    # The question asked of the demo account's "Acme pilot" memory for this shot; the rail
+    # lists newest first, so pick it by title when it is there.
+    preferred = rows.filter(has_text="What did Acme ask")
     (preferred.first if preferred.count() else rows.first).click()
     page.wait_for_selector("[data-testid='mothership-assistant-message']", timeout=30000)
     page.wait_for_timeout(800)
@@ -305,6 +308,7 @@ def open_memory_entry(page, ctx):
     # A page (wiki) or a fact, depending on the memory provider the account runs on.
     entries = page.locator("[data-testid='memory-entry'], [data-testid='memory-fact']")
     entries.first.wait_for(state="visible", timeout=60000)
+    entries.first.scroll_into_view_if_needed()
     entries.first.click()
     page.wait_for_selector(
         "[data-testid='memory-entry-column'], [data-testid='memory-fact-column']", timeout=15000
@@ -315,10 +319,9 @@ def open_memory_entry(page, ctx):
 def close_tour(page, ctx):
     """Dismiss the first-run guide if it is up. Its close control is the X on the card
     (`setup-skip`); the spotlight overlay can sit over it, so the click is forced."""
-    # Two builds of the guide exist: the spotlight tour (`setup-tour`) and the three-step
-    # dialog it replaced, still what a deployment built from main shows. Both carry the same
-    # close control (aria-label "Close onboarding").
-    guide = "[data-testid='setup-tour'], [role='dialog']:has-text('Create a memory')"
+    # The guide is the setup card (`setup-card`, inside `setup-tour` while it spotlights a
+    # control); its X is `setup-skip`.
+    guide = "[data-testid='setup-tour'], [data-testid='setup-card']"
     for _ in range(3):
         if not page.locator(guide).count():
             break
@@ -368,14 +371,14 @@ def seed(page, ctx):
         ctx["seeded"] = True
         return
     v1 = _json(
-        base + "/v1/memory-views",
+        base + "/v1/memory-views/create",
         {
             "name": "Project decisions",
             "query": "Decisions, conventions and open questions in this project",
         },
     )
     v2 = _json(
-        base + "/v1/memory-views",
+        base + "/v1/memory-views/create",
         {"name": "Reading notes", "query": "What I learned from papers and articles"},
     )
     ctx["view_id"] = v1.get("id") or v1.get("view", {}).get("id")
@@ -394,6 +397,21 @@ def seed(page, ctx):
     except Exception as e:  # noqa: BLE001
         print("  (folder source not seeded:", str(e)[:80], ")")
     ctx["seeded"] = True
+
+
+def default_memory(page, ctx):
+    """What a new hosted account holds: the empty "My memory" it is given when it is made
+    (MemoryViewService.ensure_default). A local instance is not given one, so the fresh-account
+    shots make it the same way before they look."""
+    if ctx.get("remote") or ctx.get("default_memory"):
+        return
+    names = [v.get("name") for v in _json(ctx["base"] + "/v1/memory-views").get("views", [])]
+    if "My memory" not in names:
+        _json(ctx["base"] + "/v1/memory-views/create", {"name": "My memory", "kind": "text"})
+    ctx["default_memory"] = True
+    page.reload(wait_until="domcontentloaded")
+    _wait_shell(page)
+    page.wait_for_timeout(800)
 
 
 def route_view(page, ctx):
@@ -435,37 +453,55 @@ def route_source(page, ctx):
 
 # ---- the shots ------------------------------------------------------------------------------
 
+def open_flow_canvas(page, ctx):
+    """Studio's canvas for the photographed memory's own memory flow: its row on Memory flows,
+    then Edit on its page."""
+    name = ctx.get("view_name") or ""
+    rows = page.locator("[data-testid^='agent-']", has_text=name) if name else None
+    target = rows.first if rows is not None and rows.count() else page.get_by_text(name).first
+    target.click()
+    page.wait_for_selector("[data-testid='agent-edit']", timeout=20000)
+    page.get_by_test_id("agent-edit").first.click()
+    page.wait_for_selector("[data-testid='builder-canvas']", timeout=30000)
+    page.wait_for_timeout(1500)
+
+
+def marketplace_tab(label: str):
+    def run(page, ctx):
+        page.locator("[aria-label='Marketplace sections'] [role='tab']", has_text=label).first.click()
+        page.wait_for_timeout(1500)
+
+    return run
+
+
+def _tab(label: str, n: int) -> str:
+    """The n-th tab of the tab row labelled `label` (the shared Tabs kit: role=tab buttons)."""
+    return f"[role='tablist'][aria-label='{label}'] > [role='tab']:nth-of-type({n})"
+
+
 SHOTS: list[Shot] = [
     Shot(
         id="tour-name-card",
         route="/app",
         wait="[data-testid='home-entries'], [data-testid='setup-tour']",
-        before=[open_tour],
-        caption="First run: the guide opens on a name card.",
-        local_only=True,  # the spotlight tour is not on the deployed build yet
+        before=[default_memory, open_tour],
+        caption="First run: the guide opens on a card titled Set up your first memory.",
+        local_only=True,  # a fresh account: the demo account has finished the guide
     ),
     Shot(
         id="tour-step-1",
         route="/app",
         wait="[data-testid='home-entries'], [data-testid='setup-tour']",
         before=[
+            default_memory,
             open_tour,
-            click("setup-continue", "[data-testid='setup-tour'][data-lit='true']", 600),
+            click("setup-continue", "[data-testid='setup-tour'][data-lit='true']", 900),
         ],
-        caption="Step 1 of the guide lights the real Add Memory card.",
+        # The lit card and the guide's card beside it: a local instance has no model, and the
+        # "AI is unavailable" notice it adds above the cards is not what a new account sees.
+        clip="[data-testid='home-entries'], [data-testid='setup-card']",
+        caption="Step 1 of the guide lights the real Create memory card.",
         local_only=True,
-    ),
-    Shot(
-        id="home-empty",
-        route="/app",
-        wait="[data-testid='home-entries']",
-        before=[close_tour],
-        marks=[
-            Mark("[data-testid='home-entry-add-memory']", 1),
-            Mark("[data-testid='home-entry-connect-your-ai']", 2),
-            Mark("[data-testid='home-setup-guide']", 3),
-        ],
-        caption="Home: a new conversation.",
     ),
     Shot(
         id="home-anatomy",
@@ -485,9 +521,9 @@ SHOTS: list[Shot] = [
         id="memory-home-empty",
         route="/memories",
         wait="[data-testid='memory-home']",
-        before=[close_tour],
+        before=[default_memory, close_tour],
         marks=[Mark("[data-testid='home-new-view']", 1)],
-        caption="Memory before any memory exists: only the Assistant's built-in memory.",
+        caption="Memory on a new account: the Assistant, an empty My memory, and Create memory.",
         local_only=True,
     ),
     Shot(
@@ -504,21 +540,13 @@ SHOTS: list[Shot] = [
             Mark("[data-testid='new-group-name']", 1),
             Mark("[data-testid='new-group-create']", 2),
         ],
-        caption="New memory: a name and what it keeps.",
+        caption="Create memory: a name and what it should keep, then Continue.",
     ),
     Shot(
         id="memory-home",
         route="/memories",
         wait="[data-testid='memory-home']",
-        before=[
-            seed,
-            lambda p, c: (
-                p.reload(wait_until="domcontentloaded"),
-                _wait_shell(p),
-                p.wait_for_selector("[data-testid^='view-tile-']"),
-                p.wait_for_timeout(500),
-            ),
-        ],
+        before=[seed, close_tour],
         marks=[
             Mark("[data-testid^='view-tile-']", 1),
             Mark("[data-testid='home-new-view']", 2),
@@ -529,24 +557,24 @@ SHOTS: list[Shot] = [
         id="memory-page",
         route="/memories",
         wait="[data-testid='memory-home']",
-        before=[seed, route_view],
+        before=[seed, route_view, close_tour],
         marks=[
             Mark("[data-testid='view-run']", 1),
             Mark("[data-testid='view-settings']", 2),
             Mark("[data-testid='group-add']", 3),
         ],
-        caption="A memory's page: Update now, Settings, and the Add card.",
+        caption="A memory's page: Learn now, Settings, and the Add card.",
     ),
     Shot(
         id="memory-page-anatomy",
         route="/memories",
         wait="[data-testid='memory-home']",
-        before=[seed, route_view],
+        before=[seed, route_view, close_tour],
         marks=[
             Mark("[data-testid='view-title']", 1, "Name (click to rename)"),
-            Mark("[data-testid='view-run']", 2, "Update now"),
+            Mark("[data-testid='view-run']", 2, "Learn now"),
             Mark("[data-testid='view-settings']", 3, "Settings"),
-            Mark("[data-testid='view-delete']", 4, "Delete"),
+            Mark("[data-testid='view-delete']", 4, "Delete…"),
             Mark("[data-testid='group-add']", 5, "Add to this memory"),
         ],
         caption="Anatomy of a memory's page.",
@@ -558,6 +586,7 @@ SHOTS: list[Shot] = [
         before=[
             seed,
             route_view,
+            close_tour,
             click("view-settings", "[data-testid='view-settings-dialog']", 700),
         ],
         clip="[role='dialog']",
@@ -565,18 +594,18 @@ SHOTS: list[Shot] = [
             Mark("[data-testid='view-query']", 1),
             Mark("[data-testid='view-cadence-edit']", 2),
         ],
-        caption="Settings: what the memory extracts, and how often.",
+        caption="Memory settings: the instructions, the schedule, who can read it.",
     ),
     Shot(
         id="source-page",
         route="/memories",
         wait="[data-testid='memory-home']",
-        before=[seed, route_source],
+        before=[seed, route_source, close_tour],
         marks=[
             Mark("[data-testid='source-hero']", 1),
             Mark("[data-testid='source-read-by']", 2),
         ],
-        caption="A folder source's page: Sync now, and which memories read it.",
+        caption="A folder source's page: the folder, and which memories read it.",
     ),
     Shot(
         id="connect-page",
@@ -584,24 +613,11 @@ SHOTS: list[Shot] = [
         wait="[data-testid='connect-page']",
         before=[seed, close_tour],
         marks=[
-            Mark("[data-testid='connect-tab-mcp']", 1),
+            Mark("[role='tablist'][aria-label='Connect']", 1),
             Mark("[data-testid='connect-mcp-url']", 2),
             Mark("[data-testid='mcp-connector']", 3),
         ],
-        caption="Connect, the MCP tab: the address, then the apps by purpose.",
-    ),
-    Shot(
-        id="connect-start",
-        route="/connect?tab=skills",
-        wait="[data-testid='connect-skills']",
-        before=[seed, close_tour],
-        marks=[
-            Mark("[data-testid='connect-with-key']", 1),
-            Mark("[data-testid='connect-existing-key']", 2),
-            Mark("[data-testid='connect-skill-zip']", 3),
-            Mark("[data-testid='connect-manage-keys']", 4),
-        ],
-        caption="The Skills tab: Create key, an existing key, downloads and the setup guide, and Manage keys.",
+        caption="Connect, the AI apps tab: the address, then the apps by purpose.",
     ),
     Shot(
         id="connect-claude-steps",
@@ -610,55 +626,51 @@ SHOTS: list[Shot] = [
         before=[
             seed,
             close_tour,
-            click("client-tile-claude", "[data-testid='mcp-connector']", 600),
+            click("client-tile-claude", "[data-testid='connect-guide-steps']", 900),
         ],
-        marks=[Mark("[data-testid='connect-steps']", 1)],
-        caption="Picking Claude unfolds the connector URL and its steps.",
+        clip="[role='dialog']",
+        marks=[
+            Mark("[data-testid='connect-guide-steps']", 1),
+            Mark("[data-testid='connect-guide-live']", 2),
+            Mark("div:has(> [data-testid='connect-guide-trouble'])", 3),
+        ],
+        caption="Set up Claude: the steps, the live step, and help.",
     ),
     Shot(
         id="connect-developer-keys",
         route="/connect/keys",
         wait="[data-testid='developer-key-row']",
         before=[seed, close_tour],
-        marks=[
-            Mark("[data-testid='developer-key-new']", 1),
-            Mark("[data-testid='developer-key-row'] [data-testid='developer-key-open']", 2),
-            Mark("[data-testid='developer-key-row'] [data-testid='developer-key-menu']", 3),
-        ],
-        caption="Developer keys: one row per key — name and hint, access, reach, expiry, last use.",
-        remote_only=True,  # rows, a real token and usage need a populated account
+        caption="Developer keys: one row per key, with its access, memories, expiry and last use.",
+        remote_only=True,  # rows with a history need a used account
     ),
     Shot(
         id="developer-key-create",
         route="/connect/keys",
         wait="[data-testid='developer-key-new']",
         before=[
-            seed,
             close_tour,
             click("developer-key-new", "[data-testid='developer-key-dialog']"),
             fill("developer-key-name", "nightly-notes script"),
-            click("developer-key-profile-suggest"),
         ],
-        clip="[data-testid='developer-key-dialog'] > div",
+        clip="[role='dialog']",
         marks=[
             Mark("[data-testid='developer-key-name']", 1),
-            Mark("[data-testid='developer-key-access-suggest']", 2),
-            Mark("[data-testid='developer-key-all-views']", 3),
-            Mark("[role='tablist'][aria-label='Expiry']", 4),
+            Mark("[data-testid='grant-access']", 2),
+            Mark("[data-testid='grant-memories']", 3),
+            Mark("[aria-label='Expiry']", 4),
             Mark("[data-testid='developer-key-create']", 5),
         ],
-        caption="Create a developer key: the name, the access with its tools, the reach, the expiry.",
+        caption="Create a developer key: the name, the access, the memories, the expiry.",
     ),
     Shot(
         id="developer-key-token",
         route="/connect/keys",
         wait="[data-testid='developer-key-new']",
         before=[
-            seed,
             close_tour,
             click("developer-key-new", "[data-testid='developer-key-dialog']"),
             fill("developer-key-name", "docs shot"),
-            tick("Lumen project"),
             mint_screenshot_key,
             click(
                 "developer-key-test-run",
@@ -668,14 +680,14 @@ SHOTS: list[Shot] = [
             mask_screenshot_token,
             revoke_screenshot_key,
         ],
-        clip="[data-testid='developer-key-dialog'] > div",
+        clip="[role='dialog']",
         marks=[
             Mark("[data-testid='developer-key-token']", 1),
-            Mark("[data-testid='developer-key-snippet-curl']", 2),
+            Mark("[role='tablist']:has([data-testid^='developer-key-snippet-'])", 2),
             Mark("[data-testid='developer-key-test']", 3),
         ],
         caption="The token, once — with the places to paste it and a real test call.",
-        remote_only=True,  # rows, a real token and usage need a populated account
+        remote_only=True,  # a real key and a real test call; revoked as soon as it is shot
     ),
     Shot(
         id="developer-key-page",
@@ -684,19 +696,16 @@ SHOTS: list[Shot] = [
         before=[
             seed,
             close_tour,
-            open_key("nightly-notes script"),
+            lambda p, c: (
+                p.locator("[data-testid='developer-key-row']").first.get_by_test_id(
+                    "developer-key-open"
+                ).click(),
+                p.wait_for_selector("[data-testid='key-usage']", timeout=20000),
+                p.wait_for_timeout(1500),
+            ),
         ],
-        marks=[
-            Mark("[data-testid='key-access']", 1),
-            Mark("[data-testid='key-reach']", 2),
-            Mark("[data-testid='key-expiry']", 3),
-            Mark("[data-testid='key-usage']", 4),
-            Mark("[data-testid='key-activity']", 5),
-            Mark("[data-testid='key-rotate']", 6),
-            Mark("[data-testid='key-revoke']", 7),
-        ],
-        caption="A key's page: access, reach, expiry, usage and recent calls; Rotate and Revoke in the hero.",
-        remote_only=True,  # rows, a real token and usage need a populated account
+        caption="A key's page: access, memories it can use, usage and recent calls.",
+        remote_only=True,
     ),
     Shot(
         id="space-page",
@@ -712,29 +721,36 @@ SHOTS: list[Shot] = [
     Shot(
         id="ai-setup-page",
         route="/intelligence",
-        wait="[data-testid='shell-nav']",
+        wait="[data-testid='intelligence-page']",
         before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1200)],
-        caption="AI Setup: model sources.",
+        caption="AI Setup: memory learning, accounts and model keys.",
     ),
     Shot(
         id="schedules-page",
         route="/schedules",
         wait="[data-testid='shell-nav']",
-        before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1200)],
-        caption="Schedules.",
+        before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1500)],
+        caption="Studio › Schedules.",
     ),
     Shot(
         id="agents-page",
         route="/ai-connections",
         wait="[data-testid='shell-nav']",
-        before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1200)],
-        caption="Agents.",
+        before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1500)],
+        caption="Studio › Memory flows.",
+    ),
+    Shot(
+        id="studio-page",
+        route="/ai-connections",
+        wait="[data-testid='shell-nav']",
+        before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1200), open_flow_canvas],
+        caption="Studio: a memory's own memory flow on the canvas.",
     ),
     Shot(
         id="activity-page",
         route="/activity",
         wait="[data-testid='shell-nav']",
-        before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1200)],
+        before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1500)],
         caption="Activity.",
     ),
     Shot(
@@ -745,83 +761,69 @@ SHOTS: list[Shot] = [
         marks=[
             Mark("[data-testid='mothership-user-message']", 1),
             Mark("[data-testid='mothership-assistant-message']", 2),
-            Mark("[data-testid='mothership-activity']", 3),
         ],
-        caption="A conversation: your question, the answer, and the tools the assistant used to find it.",
+        caption="A conversation: your question, and the answer with the memory it came from.",
         remote_only=True,
     ),
     Shot(
         id="memory-entry",
         route="/memories",
         wait="[data-testid='memory-home']",
-        before=[seed, route_view, open_memory_entry],
+        before=[seed, route_view, close_tour, open_memory_entry],
         marks=[
             Mark("[data-testid='memory-entry'], [data-testid='memory-fact']", 1),
             Mark("[data-testid='memory-entry-column'], [data-testid='memory-fact-column']", 2),
         ],
-        caption="Your Memory: what the memory keeps, and one item opened.",
+        caption="Your memory: what the memory keeps, and one item opened.",
         remote_only=True,
     ),
     Shot(
         id="marketplace-memory",
-        route="/marketplace?tab=memory",
-        wait="[data-testid='shell-nav']",
+        route="/marketplace",
+        wait="[data-testid='marketplace-list-memory']",
         before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1500)],
         marks=[
-            Mark("text=Browse", 1),
-            Mark("text=Your listings", 2),
-            Mark("text=Purchases & subscriptions", 3),
+            Mark(_tab("Marketplace sections", 1), 1),
+            Mark(_tab("Marketplace sections", 2), 2),
+            Mark(_tab("Marketplace sections", 3), 3),
+            Mark(_tab("Marketplace sections", 4), 4),
         ],
-        caption="Marketplace: the Memory part, Browse tab.",
+        caption="Marketplace: Memory, Skills, Your listings and Purchases.",
     ),
     Shot(
         id="marketplace-list-dialog",
-        route="/marketplace?tab=memory&view=mine",
-        wait="[data-testid='shell-nav']",
+        route="/marketplace",
+        wait="[data-testid='marketplace-list-memory']",
         before=[
             seed,
             close_tour,
             lambda p, c: p.wait_for_timeout(1200),
-            click_text("List a memory", 800),
+            click("marketplace-list-memory", "[role='dialog']", 900),
         ],
-        clip="[data-testid='modal'], [role='dialog']",
+        clip="[role='dialog']",
         caption="List a memory: what buyers see, price and allowance.",
-    ),
-    Shot(
-        id="studio-page",
-        route="/studio",
-        wait="[data-testid='builder-canvas']",
-        before=[close_tour, lambda p, c: p.wait_for_timeout(1500)],
-        caption="Studio: an agent's canvas.",
     ),
     Shot(
         id="memory-subscribed",
         route="/memories",
         wait="[data-testid='memory-home']",
-        before=[seed, route_subscription],
+        before=[seed, close_tour, route_subscription, close_tour],
         caption="A memory you subscribed to: who sells it, its access period, and how your AI reads it.",
         remote_only=True,
     ),
     Shot(
         id="marketplace-subscriptions",
-        route="/marketplace?tab=memory&view=subs",
-        wait="[data-testid='shell-nav']",
-        before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1500)],
-        caption="Marketplace › Purchases & subscriptions.",
+        route="/marketplace",
+        wait="[data-testid='marketplace-list-memory']",
+        before=[seed, close_tour, marketplace_tab("Purchases")],
+        caption="Marketplace › Purchases.",
         remote_only=True,
-    ),
-    Shot(
-        id="telegram-dialog",
-        route="/app",
-        wait="[data-testid='home-entries'], [data-testid='conversation-row']",
-        before=[close_tour, open_telegram_dialog],
-        caption="Connect Telegram: generate a QR and scan it with your phone.",
     ),
     Shot(
         id="settings-page",
         route="/settings",
-        wait="[data-testid='shell-nav']",
-        before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1200)],
+        wait="[data-testid='settings-page']",
+        before=[seed, close_tour, lambda p, c: p.wait_for_timeout(1500)],
         caption="Settings.",
     ),
 ]
@@ -838,6 +840,11 @@ def main(argv: list[str]) -> int:
         help="path to a JSON file with {cookie, csrf} for --base-url (the demo account's session)",
     )
     ap.add_argument("--view", help="name of the memory to photograph on the remote account")
+    ap.add_argument(
+        "--fresh",
+        action="store_true",
+        help="the --base-url account is brand new: take the fresh-account shots there too",
+    )
     a = ap.parse_args(argv)
     only = a.ids
     remote = bool(a.base_url)
@@ -893,7 +900,7 @@ def main(argv: list[str]) -> int:
             for shot in SHOTS:
                 if only and shot.id not in only:
                     continue
-                if (shot.remote_only and not remote) or (shot.local_only and remote):
+                if (shot.remote_only and not remote) or (shot.local_only and remote and not a.fresh):
                     continue
                 print("shot", shot.id)
                 try:
@@ -912,7 +919,22 @@ def main(argv: list[str]) -> int:
                         failures.append(f"{shot.id}: no element for {missing}")
                     out = OUT / f"{shot.id}.png"
                     if shot.clip:
-                        r = page.locator(shot.clip).first.bounding_box()
+                        boxes_ = [
+                            b
+                            for b in (
+                                page.locator(shot.clip).nth(i).bounding_box()
+                                for i in range(page.locator(shot.clip).count())
+                            )
+                            if b
+                        ]
+                        x0 = min(b["x"] for b in boxes_)
+                        y0 = min(b["y"] for b in boxes_)
+                        r = {
+                            "x": x0,
+                            "y": y0,
+                            "width": max(b["x"] + b["width"] for b in boxes_) - x0,
+                            "height": max(b["y"] + b["height"] for b in boxes_) - y0,
+                        }
                         pad = 40
                         page.screenshot(
                             path=str(out),

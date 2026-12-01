@@ -8,15 +8,17 @@ Answers about memories, connected apps, models, exports and deleting data.
 ## What is a Memory?
 
 A Memory organizes information about a topic, such as project decisions, reading notes or
-customers. Choose its sources, describe what it should retain, and update it manually or on a
-schedule. You control which apps and keys can access it.
+customers. Choose its sources, describe what it should keep, and let it learn: it learns when
+you add a source, when you press **Learn now**, or on a schedule. You control which apps and keys can access it.
 [Concepts](/concepts/).
 
 ## I added a folder. Why does my AI not know about it yet?
 
-Adding a source makes its content available for processing. Select **Update now** on the
-Memory page, or wait for its scheduled update, to learn from that content. Check the run's
-**Report** if the update fails. [Bring your material in](/use/bring-your-material-in/bring-material-in/).
+Adding a source starts learning right away, and learning takes a few minutes. Watch the status
+line under the Memory's name: *Starting · 0s*, then *Learning · 12s*, then *Learned just now*. Files that arrive later,
+such as new files in the folder, wait for the next run: select **Learn now** on the Memory
+page, or let its schedule run. If the status says *Learning failed*, open **Report**. If it says
+*Learning paused · AI credits used up*, see the model question below. [Bring your material in](/use/bring-your-material-in/bring-material-in/).
 
 ## Why can the first search take longer?
 
@@ -27,28 +29,30 @@ before assuming the Memory is empty. [Search behavior](/build/concepts/how-memba
 ## Where can I manage and export my data?
 
 Manage your material in **Files**, review learned content in **Memory**, and choose which apps
-can access it in **Connect**. Download an export from **Settings › Data & export**. If the
-export warning says agent memory files are missing, export again before relying on it as a
-backup. [Export and deletion](/use/account-and-models/settings/).
+can access it in **Connect**. Download an export from **Settings › Data & export**. If it says *Export downloaded without your files and memory entries*, export again shortly
+before relying on it as a backup. [Export and deletion](/use/account-and-models/settings/).
 
 ## What can a connected app do?
 
-An app authorized through the MCP consent screen can read the Memories you select. Profile
-access is a separate choice. For an integration that needs to add or remove content, create
-a developer key with the appropriate access level. [Access control](/connect/manage-access/access-control/).
+An app you approve on the consent screen gets the Memories and access level chosen there. By
+default that is all your memories, **Read & write** (it can also add entries and documents) and
+the profile; an app that asked only to read gets **Read**. You can change any of it later on
+the app's page in **Connect**, and the change applies to the app straight away. Deleting
+documents and forgetting entries needs the **Full** level. [Access control](/connect/manage-access/access-control/).
 
 ## How do I stop an app accessing my memory?
 
-Switch off a Memory under **Use in**, or use **Disconnect…** on the app's page in **Connect**
-to revoke its approvals. These changes apply to subsequent requests. They do not remove
+Switch off a Memory under **Use in**, or use **Revoke…** on the app's page in **Connect**
+to revoke its approval. These changes apply to subsequent requests. They do not remove
 content the external app has already received. Removing a connector only inside that app
 does not revoke its Membase authorization.
 
 ## Which model does it use? Do I need my own key?
 
-Use **AI Setup** to connect a supported provider key or subscription. A free account includes
-an initial allowance of chat turns. When that allowance is used, stored memories remain;
-continuing to run the assistant requires an available model source or a suitable plan.
+Not to start. A free account includes AI credits, used by the assistant and by learning
+([pricing](https://membase.com/pricing)). When they are used up, your memories stay readable,
+but learning pauses and the assistant stops answering. Choose a plan, or add your own model key
+or Claude or ChatGPT account in **AI Setup**.
 [AI Setup](/use/account-and-models/ai-setup/).
 
 ## What is the profile?
@@ -75,8 +79,9 @@ running it, and is not shared with anything else.
 
 ## How is this different from searching my files?
 
-A Memory processes source material and retains information for later retrieval. Updating a
-source and updating its Memory are separate actions. The [benchmarks](/evaluation/benchmarks/)
+A Memory processes source material and retains information for later retrieval. Syncing a
+source and learning from it are separate steps: adding a source learns from it at once, but
+what a later sync brings in waits for the Memory's next run. The [benchmarks](/evaluation/benchmarks/)
 measure the local memory engine (`membase-ai[local]`), not hosted Memories or the hosted API.
 
 Questions about API status codes, metadata filters or serving multiple users are covered in

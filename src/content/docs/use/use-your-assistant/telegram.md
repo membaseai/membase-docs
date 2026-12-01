@@ -13,15 +13,15 @@ assistant, not a reader of your Memories from outside.
 ## Before you start
 
 * Telegram on your phone.
-* An account whose assistant has a working model under AI Setup; the chat answers with the same model as Home.
+* An assistant that answers on Home; the chat answers with the same model as Home.
 
 ## Set up
 
 Membase connects Telegram through a bot you own.
 
 1. In Telegram, open @BotFather, send it `/newbot` and copy the bot token it gives you.
-2. On Home, at the foot of the conversation rail under **Remote**, press **Connect Telegram**.
-3. Paste the bot token. If you want a **Webhook secret token**, fill it in now, before **Save**:
+2. On Home, at the foot of the conversation rail under **Telegram**, press **Connect Telegram**.
+3. Paste the bot token under **Telegram bot token**. If you want a **Webhook secret token**, fill it in now, before **Save**:
    it is the `secret_token` you pass to Telegram's `setWebhook` in the next step, and once set
    Membase accepts only updates that carry it. Then press **Save**; Membase checks the token
    with Telegram before it keeps it.
@@ -30,11 +30,11 @@ Membase connects Telegram through a bot you own.
    once, as **Webhook URL**; copy it, then open
    `https://api.telegram.org/bot<token>/setWebhook?url=<Webhook URL>` with your bot token and
    that address (add `&secret_token=<value>` if you set one).
-5. Press **Generate QR code**. Scan the QR with your phone's camera, or press **Copy link** and
+5. Press **Generate QR**. Scan the QR with your phone's camera, or press **Copy link** and
    open the link in Telegram. Either way Telegram opens your bot with a one-time code already
    filled in; send it.
-6. Back in the dialog press **Check connection**. The chat appears under **Connected chats**, and
-   the **Remote** row on Home now opens that chat.
+6. Back in the dialog press **I scanned it — refresh**. The chat appears under **Connected
+   chats**, and the **Telegram** row on Home now opens that chat.
 
 The code is single-use, valid for 15 minutes and tied to your account. Nothing is connected
 until the bot actually receives it from your phone.
@@ -42,22 +42,22 @@ until the bot actually receives it from your phone.
 ## What it can do
 
 * **Talk to the assistant.** Ask anything you would ask on Home. It reads the same Memories and keeps the same instructions.
-* **Receive scheduled results.** When the assistant finishes a scheduled run, its result is sent to this chat. A Memory's scheduled update runs its own agent, not the assistant, so it is not sent here.
-* **Read it on Home.** The **Remote** row opens a read-only view of the Telegram chat's last 8 turns, so what you said recently on your phone is there when you are back at your desk.
+* **Receive scheduled results.** When the assistant finishes a scheduled run, its result is sent to this chat. A Memory's scheduled learning runs its own memory flow, not the assistant, so it is not sent here.
+* **Read it on Home.** The **Telegram** row opens a read-only view of the Telegram chat's last 8 turns, so what you said recently on your phone is there when you are back at your desk.
 
 The Telegram chat is its own conversation. It does not appear in the day-grouped list on
 Home, and Home's conversations do not appear in Telegram; the memory is what they share.
 
 ## Which Memories it uses
 
-The assistant's: the Memories listed in the assistant's own settings on Home (the ⚙
-**Assistant settings** button beside **Remote**, at the foot of the conversation rail). There is no switch on Connect for Telegram, because Telegram is the
+The assistant's: the Memories listed in the assistant's own settings on Home (the
+**Assistant settings** button, a sliders icon, beside **Telegram**, at the foot of the conversation rail). There is no switch on Connect for Telegram, because Telegram is the
 assistant, not an app reading it.
 
 ## Remove it
 
-Open **Assistant settings** (the ⚙ beside **Remote**) and press **Disconnect** in its Telegram
-section. The connection dialog (Home's **Connect Telegram** quick action) also lists
+Open **Assistant settings** (the sliders icon beside **Telegram**) and press **Disconnect** in its Telegram
+section. The connection dialog also lists
 **Connected chats** with a **Delete** per chat. The bot stops answering that chat at once, and scheduled
 results stop going there.
 
@@ -67,6 +67,6 @@ results stop going there.
 |---|---|---|
 | the bot never answers anything | its webhook is not registered with Telegram | register the **Webhook URL** with `setWebhook` (step 4) |
 | *That bind code is invalid or expired* | the code expired (15 minutes) or was already used | generate a new QR |
-| the chat answers on the phone but nothing shows under **Remote** | the dialog has not re-read the connection yet | press **Check connection** |
-| a scheduled result never reached Telegram | only the assistant's own scheduled runs are delivered, and only to a chat bound to it | Home › Remote › **Connect Telegram**; a Memory's schedule is not delivered to Telegram |
-| the chat replies with an error instead of an answer | the assistant's run failed, for example because no model is available (on Home: *AI is unavailable*) | on Home press **Open AI Setup**, then **Connect** a key or a subscription |
+| the chat answers on the phone but nothing shows under **Telegram** | the dialog has not re-read the connection yet | press **I scanned it — refresh** |
+| a scheduled result never reached Telegram | only the assistant's own scheduled runs are delivered, and only to a chat bound to it | Home › **Connect Telegram** at the foot of the conversation rail; a Memory's schedule is not delivered to Telegram |
+| the chat replies with an error instead of an answer | the assistant's run failed, for example because no model is available (on Home: *AI is unavailable*) | on Home press **Open AI Setup**, then **Connect** a model key or a Claude or ChatGPT account |

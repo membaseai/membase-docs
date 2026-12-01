@@ -37,9 +37,10 @@ person minted or approved. Three shapes fit most products.
 
 If your product can act as an MCP client (an agent framework, a desktop app, anything that
 speaks Streamable HTTP and OAuth), point it at `https://api.app.membase.com/mcp-http`. Each
-user completes the consent screen once; your product holds one consent token per user and
-gets the read tools (`search_memories`, the fact list, the media reads) and, when the user
-ticked it, `list_profile_facts`. It cannot write and cannot see a Memory the user did not tick. The flow is in
+user completes the consent screen once; your product holds one consent token per user, with
+the level, Memories and profile access that user approved. Ask only for the `read` scope and
+the user can approve **Read** only; ask for `read write` when your product saves to memory. It
+cannot see a Memory the user did not tick. The flow is in
 [Authentication & Scopes](/build/reference/authentication/#oauth-for-an-app-that-connects-over-mcp) and the
 client side in [Any MCP client](/connect/clients/membase-mcp/).
 
@@ -48,8 +49,7 @@ on the Connect page.
 
 ### Your product holds a key per user
 
-If your product needs to write (save what a conversation produced) or is not an MCP client,
-each user mints a developer key under **Connect › Developer keys**, chooses its level and
+If your product is not an MCP client, each user mints a developer key under **Connect › Developer keys**, chooses its level and
 reach, and pastes it into your product. Store it per user, encrypted at rest, and send it as
 that user's bearer and nobody else's.
 
@@ -113,5 +113,5 @@ The negative cases are the ones to test:
 | a Memory the owner switched off for the key | on the very next call, searches and lists leave it out and its ids answer `404` |
 | a revoked key | `403 · unauthorized` on every call, at once |
 | `delete_document` on a Read & write key | `403 · unauthorized · not in this agent's capability profile` |
-| `delete_document` on a Full access key without `confirm` | `428 · confirmation_required`; nothing changed |
-| `add_memory` on a key that reaches several text Memories | `422 · write_target_required`; nothing written |
+| `delete_document` on a **Full** key without `confirm` | `428 · confirmation_required`; nothing changed |
+| `add_memory` on a key that reaches several text Memories and has none chosen under **Writes go to** | `422 · write_target_required`; nothing written |

@@ -5,11 +5,12 @@ description: "Start with a working Memory, then import more material, use your a
 
 Start with a working Memory, then import more material, use your assistant, connect apps, and keep your memory up to date.
 
-Start with the [quickstart](/use/getting-started/quickstart/): create a Memory, add a file, run
-it, and ask your assistant a question. You can connect another AI after that first success.
+Start with the [quickstart](/use/getting-started/quickstart/): create a Memory, add a file, let
+it learn, and ask your assistant a question. You can connect another AI after that first success.
 
 A **Memory** is a named collection of what Membase has learned about a topic. A **source**
-is the material it reads. Adding a source and learning from it are separate steps.
+is the material it reads. Adding a source starts learning from it; what arrives later is
+learned on the next run.
 [Concepts](/concepts/) explains the other product terms.
 
 ![Sources feed a Memory, the Memory learns on a run, and the assistant, connected apps and your code read the result](/images/figures/how-it-fits-together.svg)
@@ -27,6 +28,6 @@ is the material it reads. Adding a source and learning from it are separate step
 | update automatically or investigate a failure | [Schedules](/use/automate-and-troubleshoot/schedules/) · [Activity](/use/automate-and-troubleshoot/activity/) |
 | buy or sell access to a Memory | [Marketplace](/use/share-and-trade/marketplace/) |
 | choose a model or manage my account | [AI Setup](/use/account-and-models/ai-setup/) · [Settings](/use/account-and-models/settings/) |
-| customize an agent or its workflow | [Studio](/use/advanced/studio/) · [Agents](/use/advanced/agents/) |
+| build or schedule a memory flow | [Studio](/use/advanced/studio/) · [Schedules](/use/automate-and-troubleshoot/schedules/) |
 
 To use memory from code, start with the [API quickstart](/build/getting-started/api-quickstart/).
