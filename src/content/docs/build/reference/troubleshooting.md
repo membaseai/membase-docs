@@ -10,8 +10,9 @@ Start with the HTTP status and response body. For searches and lists, also inspe
 
 ## A document was accepted but search cannot find it
 
-`202` means accepted, not learned. Poll `GET /v1/documents/{id}` until its `learning` status
-is `succeeded`. If the receipt's `id` is null, the source sync may still be creating its row:
+`202` means accepted, not learned; learning usually takes a few seconds. Poll
+`GET /v1/documents/{id}` until its `learning` status is `succeeded`, or in Python add with
+`wait=True` (membase-ai 0.4.4 or newer), which answers only then. If the receipt's `id` is null, the source sync may still be creating its row:
 wait and list the documents. A delayed row may not yet carry your `custom_id` or custom title.
 
 The status says where learning stands: `processing` (a run is reading it now), `pending`

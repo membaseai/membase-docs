@@ -42,7 +42,9 @@ it does not promise that learning has finished. Read `documents.get(id)` until e
 its `learning` is `succeeded` before searching for the new content. The status is `pending`
 while it waits for a run, `processing` while one reads it and `failed` when the run failed. The
 examples stop on a failed learning run and have a polling limit, so they cannot wait
-indefinitely. If an entry stays `pending` with `reason: "credits_used_up"`, the account's AI
+indefinitely. In Python, `wait=True` on the add does that reading for you (membase-ai 0.4.4 or
+newer): it answers once learning has settled, usually within a few seconds, with `status`
+`succeeded`, `failed` or `pending`, and raises `APITimeoutError` after two minutes. If an entry stays `pending` with `reason: "credits_used_up"`, the account's AI
 credits are used up: the document is kept, and learning starts again once the owner chooses a
 plan or connects their own AI.
 
@@ -52,35 +54,25 @@ plan or connects their own AI.
 
 <TabItem label="Python">
 
-Install with `pip install membase-ai` (0.4.0 or newer), save this as `quickstart.py`,
+Install with `pip install membase-ai` (0.4.4 or newer), save this as `quickstart.py`,
 and run `python quickstart.py` in the shell where you exported the key.
 
 ```python
-import time
 from membase import Membase
 
 client = Membase()
-custom_id = "quickstart-ledger-v1"
 
 added = client.add(
     "We chose Postgres for the Lumen ledger.",
     title="Lumen decision",
-    custom_id=custom_id,
+    custom_id="quickstart-ledger-v1",
+    wait=True,  # answers once the Memory has learned it
 )
-document_id = added["id"]
-if not document_id:
-    raise RuntimeError("Accepted, but the document id is pending. See API troubleshooting.")
-
-for _ in range(60):
-    learning = client.documents.get(document_id).get("learning") or []
-    statuses = {entry["status"] for entry in learning}
-    if learning and statuses == {"succeeded"}:
-        break
-    if "failed" in statuses:
-        raise RuntimeError("Learning failed. Open the Memory's Report in the app.")
-    time.sleep(5)
-else:
-    raise TimeoutError("Still unread. Check the Memory's Report and model settings before retrying.")
+if added["status"] == "failed":
+    raise RuntimeError("Learning failed. Open the Memory's Report in the app.")
+if added["status"] != "succeeded":
+    # e.g. reason "credits_used_up": kept, not learned until the owner adds a plan or their own AI
+    raise RuntimeError(f"Not learned yet: {added['learning']}")
 
 found = client.search("Which database did we choose for the Lumen ledger?")
 errors = [p for p in found["partial"] if p["reason"] == "error"]

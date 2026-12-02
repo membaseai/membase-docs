@@ -218,7 +218,10 @@ out.answer; out.citations;                       // citations name the Memory, n
 
 
 `add` hands raw material to the write target's folder and starts its learning; poll
-`documents.get(id)` until every entry of its `learning` reads `succeeded` if you need to know.
+`documents.get(id)` until every entry of its `learning` reads `succeeded` if you need to know,
+or, in Python, pass `wait=True` to any add (membase-ai 0.4.4 or newer): it answers once learning
+settled, usually within a few seconds, with `status` `succeeded`, `failed` or `pending` (with a
+`reason` such as `credits_used_up`), and raises `APITimeoutError` after two minutes.
 `search` is retrieval, not an answer; `ask` is one answer the memory engine writes, and only a
 credential that holds `ask_memory` may call it (a developer key does not). `search` takes `mode="fast"` for one
 round of retrieval with no model call, for recall before every turn of an agent whose own model
