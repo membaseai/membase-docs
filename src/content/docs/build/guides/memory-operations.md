@@ -146,8 +146,9 @@ receipt   # {"id": "doc_…", "kind": "note", "status": "processing", "learning"
 
 One fact, into the key's write target. It is written as a note the Memory reads, and this call
 starts its learning run asynchronously: it answers `202` with the note's receipt, a document of
-kind `note`. Poll `documents.get(receipt["id"])` as for a document write; acceptance is not
-completion. To remove the note, pass its `doc_` id to `delete_document`; `forget_memory` takes
+kind `note`. Poll `documents.get(receipt["id"])` as for a document write, or pass `wait=True`
+(Python, membase-ai 0.4.4 or newer) to have the add answer once learning settled, usually within
+a few seconds; acceptance alone is not completion. To remove the note, pass its `doc_` id to `delete_document`; `forget_memory` takes
 the `mem_` id of a fact the Memory learned. Needs a Read & write key.
 
 When the account's AI credits are used up, the note is still kept but not learned: its
@@ -161,6 +162,9 @@ connects a Claude or ChatGPT account. The same holds for `documents.add`.
 doc = client.add("…the text…", title="Call with Acme", custom_id="call-2026-09-24")
 doc["status"]          # "pending" or "processing"
 doc["id"]              # "doc_…": poll documents.get(id)["learning"]
+
+doc = client.add("…the text…", title="Call with Acme", wait=True)
+doc["status"]          # "succeeded", "failed", or "pending" with a reason in doc["learning"]
 ```
 
 The text (or a public `url` to fetch, one or the other) lands in the write target's upload folder
