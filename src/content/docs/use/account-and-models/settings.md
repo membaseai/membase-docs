@@ -13,8 +13,7 @@ sidebar.
 ## Account
 
 Set or edit your display name (**Set name** / **Edit name**), add or change your photo, check
-your sign-in identity, and show and copy your **Account ID** (your wallet address on a wallet account, otherwise the
-account's own id) when contacting support.
+your sign-in identity, and show and copy your **Account ID** when contacting support.
 **Sign out** ends your current session.
 
 ## Appearance
@@ -43,16 +42,12 @@ confirmation before making a payment or changing your plan.
 
 ### Paying for a plan
 
-A paid plan can be paid by card or in USDC; **Upgrade** offers both.
+A paid plan is paid by card at checkout.
 
 - **By card**: a monthly or yearly charge on Stripe's checkout page, with any tax that applies added at
   checkout. It renews on the same card until you cancel. **Manage billing** updates the card
   and shows invoices.
-- **In USDC**: on Base, or on another network when the payment dialog offers one. Your wallet signs one payment, which is kept as a deposit and drawn one
-  month at a time. The plan renews by itself while the deposit lasts. You can add months to it
-  at any time. If you turn auto-renewal off, the part of the deposit never drawn goes back to
-  your wallet when the month ends. On Base you only sign, with no gas to pay; on BSC the first
-  payment needs a one-time approval, which costs a little BNB for gas.
+- **Other payment methods**: if the payment dialog offers one, follow the steps shown there.
 
 Plans and prices are on [membase.com/pricing](https://membase.com/pricing).
 

@@ -51,7 +51,7 @@ account menu and sign-in page. The former Agents and Schedules pages are now Stu
 **Photos & videos memories for everyone (30 Nov).** Any account can make a memory that learns
 the photos and videos in its sources.
 
-**Paying for a plan (30 Nov).** Pay for a plan by card as well as USDC, turn renewal off with
+**Paying for a plan (30 Nov).** Pay for a plan by card, turn renewal off with
 **Turn off auto-renewal** in Settings, and receive billing emails.
 [Settings](/use/account-and-models/settings/).
 

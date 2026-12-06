@@ -1,13 +1,13 @@
 ---
 title: "Sign in"
-description: "Continue with Google or email through Privy, or open More sign-in options for X or a wallet, then Home and the Setup guide."
+description: "Continue with Google or email through Privy, or open More sign-in options for X, then Home and the Setup guide."
 ---
 
-Continue with Google or email through Privy, or open More sign-in options for X or a wallet, then Home and the Setup guide.
+Continue with Google or email through Privy, or open More sign-in options for X, then Home and the Setup guide.
 
 **Continue with Google or email** opens the Privy sign-in window, where you pick how to
-prove who you are. **More sign-in options** under it shows **Continue with X** and, for people
-who already use one, **Continue with wallet**.
+prove who you are. **More sign-in options** under it shows other ways to sign in, such as
+**Continue with X**.
 
 1. Open the app and press **Continue with Google or email**, or open **More sign-in options**.
 2. Finish the steps in the Privy sign-in window.
