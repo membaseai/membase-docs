@@ -17,6 +17,7 @@ follows a different path: it can save what matters during the conversation.
 | A folder in your Files | a project, a vault, anything already on disk | memory page › Add card › **Your Files › Choose** |
 | Upload | a handful of files | memory page › Add card › **Upload files › Upload** |
 | [Notion](/use/bring-your-material-in/notion/) | pages and databases | memory page › Add card › **Notion** (where available) |
+| [Obsidian](/use/bring-your-material-in/obsidian/) | a vault of Markdown notes, as a zip | memory page › Add card › **Upload files › Upload** |
 | [Browser extension](/use/bring-your-material-in/browser-extension/) | your chats with other assistants | memory page › Add card › **Membase extension** |
 | Talking to your assistant | what you tell it, decide with it, ask it | Home, or Telegram |
 

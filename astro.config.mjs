@@ -90,6 +90,10 @@ export default defineConfig({
             "slug": "use/bring-your-material-in/notion"
           },
           {
+            "label": "Obsidian",
+            "slug": "use/bring-your-material-in/obsidian"
+          },
+          {
             "label": "Browser extension",
             "slug": "use/bring-your-material-in/browser-extension"
           }
