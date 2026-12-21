@@ -85,7 +85,15 @@ document that produced it, with the reasoning attached: the passage and its Memo
 provenance on offer today. Code that needs to show a person *why* a fact is held has to keep
 that trail itself.
 
-A search is a **turn** inside the account's container, not a query on an index. The first one
+A Memory is **Fast** or **Full**, chosen by its owner when it is made
+([Fast and Full](/use/manage-your-memory/memory/#fast-and-full)), and a search asks each one
+where it learns. A Fast Memory answers from the original passages of its files and entries,
+with no model call and no AI credits, whichever `mode` the search names; each of its hits
+carries `recorded_at`, so an older statement can be told from a newer one. A Full Memory
+answers as described below. One search can cover Memories of both kinds, and the answers are
+merged.
+
+For a Full Memory, a search is a **turn** inside the account's container, not a query on an index. The first one
 after a quiet spell includes runtime startup; the SDKs default to 90
 seconds per request, which is configurable and is not a latency guarantee. There are no metadata filters, because there is no server-side index to apply
 them to: put what matters in the content. Search is retrieval; `ask` is an answer.
@@ -93,8 +101,11 @@ them to: put what matters in the content. Search is retrieval; `ask` is an answe
 A Memory with no learned content may return no results. Check `partial` before interpreting
 an empty result: an unavailable model is a failed search, not evidence that no matching memory
 exists. Search is not held to the two-turns-at-once limit, but like every call it can answer
-`429 · rate_limited` when the token exceeds its per-minute request limit. Searching what was
-already learned does not use AI credits.
+`429 · rate_limited` when the credential exceeds its per-minute
+[request limit](/build/concepts/platform-overview/#request-limits). A `fast` search uses no AI
+credits. A `full` search of a Full Memory uses them when it runs on the Membase model; when
+they are used up it is answered as a fast one, and the answer says so with
+`degraded: "credits_used_up"`.
 
 ## Facts
 
@@ -149,6 +160,10 @@ starts its learning run asynchronously: it answers `202` with the note's receipt
 kind `note`. Poll `documents.get(receipt["id"])` as for a document write; acceptance is not
 completion. To remove the note, pass its `doc_` id to `delete_document`; `forget_memory` takes
 the `mem_` id of a fact the Memory learned. Needs a Read & write key.
+
+When the write target is a Fast Memory there is nothing to wait for: the entry can be searched
+as soon as the call returns, and the receipt says `status: "succeeded"` with the entry's own
+`mem_` id, which `memories.get` reads and `forget_memory` removes. It uses no AI credits.
 
 When the account's AI credits are used up, the note is still kept but not learned: its
 `learning` entry says `status: "pending"`, `reason: "credits_used_up"` and a `message` to pass
@@ -319,9 +334,9 @@ is no separate rules call.
 | removes a source | its documents stop being listed; what was learned stays until the Memory is deleted |
 | deletes the Memory | its `memory_name` no longer appears; searches no longer answer from it |
 | has no working model for its agent | a failed turn, surfaced as `422 · capability_unavailable` or a search entry in `partial` (`reason: "error"`); stored memory remains, documents may wait unread. Read `code` on a `422`: `validation` there is a request the API cannot take, and `write_target_required` a write with nowhere to land, not a model problem |
-| has used up its AI credits | what was learned stays searchable; a write is kept but not learned (`reason: "credits_used_up"` on its receipt) until they choose a plan, add an API key or connect a Claude or ChatGPT account |
+| has used up its AI credits | what was learned stays searchable; a write is kept but not learned (`reason: "credits_used_up"` on its receipt) and a full search is answered as a fast one (`degraded: "credits_used_up"`), until they choose a plan, add balance, add an API key or connect a Claude or ChatGPT account. A **My app** key draws on the balance by itself. A Fast Memory keeps learning: it uses no credits |
 | is on a paid plan whose period has ended | `422 · capability_unavailable` with `details.reason: "dormant"` until they renew; a search names each Memory in `partial` with `reason: "dormant"` instead of answering nothing. Deleting and forgetting still work |
-| already has two agent turns running, or a token exceeds its per-minute request limit | `429 · rate_limited`. The turn limit hits agent turns (search is not held to it; `add_document` never is, its learning waits as `pending`); the per-minute limit (per token) hits any `/v1` call, search and `add_document` included; calls over MCP are not counted against it. No `Retry-After` is sent; the SDK backs off and retries twice |
+| already has two agent turns running, or a token exceeds its per-minute request limit | `429 · rate_limited`. The turn limit hits agent turns (search is not held to it; `add_document` never is, its learning waits as `pending`); the per-minute [request limit](/build/concepts/platform-overview/#request-limits) hits any call, search and `add_document` included, REST and MCP together. `details` carries `limit_per_min` and `retry_after_seconds`; no `Retry-After` header is sent; the SDK backs off and retries twice |
 
 ## Rules of the road
 

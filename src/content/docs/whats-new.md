@@ -7,6 +7,21 @@ New features and significant product changes, newest first.
 
 ## December 2026
 
+**AI credits for every plan, and for more than chat (21 Dec).** Starter has 50 AI credits once,
+Standard 500 a month and Pro 1,500 a month. One credit is about one chat message; learning,
+full search and the API use them too when they run on the Membase model. Your own model key or
+Claude or ChatGPT account uses none. When credits run out, learning stops between two files and
+carries on by itself once you have credits. [Settings](/use/account-and-models/settings/#plan--usage).
+
+**Balance (21 Dec).** Add a balance by card or in USDC to keep working after your plan's
+credits are used up. The app spends it only after you turn that on, the API by default, and a
+monthly limit caps it. [Settings](/use/account-and-models/settings/#balance).
+
+**Developer keys for your own tools or for your app (21 Dec).** Each key is made for
+**My own tools** or **My app**, and you can change it on the key's page, which also shows what
+the key's calls cost. Requests from keys and connected apps now have a per-minute limit that
+depends on your plan. [Connect](/use/manage-your-memory/connect/#request-limits).
+
 **Fast and Full memories (21 Dec).** A new memory is **Fast** or **Full**, chosen when you create
 it. A Fast memory keeps your files' own text: it can be searched seconds after a file arrives,
 and its learning uses no AI credits. A Full memory has AI read and organize your files, for

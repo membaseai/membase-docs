@@ -59,6 +59,11 @@ form as **Create key**; an app that asked for read access alone (or named no sco
 **Read**. Both are managed by the account owner in **Connect**. [Authentication & Scopes](/build/reference/authentication/) has the whole model; the keys
 screen is under [Connect](/use/manage-your-memory/connect/#developer-keys) in the user guide.
 
+A developer key is made for **My own tools** or **My app** (`line`: `personal` or `api`).
+Both use the plan's AI credits first. When those are used up, a *My app* key draws on the
+account's balance, within its monthly limit, and a *My own tools* key does not unless the owner
+turned that on. The owner can switch a key between the two on its page; the token stays the same.
+
 A key's calls are on the key's page, not on Activity: **Usage** (calls in the last 30 or 7
 days, how many were *refused*, the tool it calls most) and **Recent calls** (each call:
 tool, Memory, what came back, when; a refused call in red with the reason). The same numbers
@@ -99,8 +104,24 @@ covers partial failures, deferred learning and timeouts.
 | 428 | `confirmation_required` | a delete or forget without `confirm=true`; nothing changed (a credential that holds no destructive verb gets `403` first) |
 | 422 | `capability_unavailable` | the account's memory cannot run a turn here (no agent container, no model) |
 | 422 | `capability_unavailable` | with `details.reason: "dormant"`: the account's paid plan has ended, and its memory is asleep until the owner renews or chooses another plan |
-| 429 | `rate_limited` | the account's concurrent-turn budget, or the token's per-minute request limit; retry later |
+| 402 | `payment_required` | work that needs AI credits (`ask`, an agent turn) when the plan's credits are used up and the balance cannot cover it; `details.resets_at` says when the credits renew. A full search is not refused: it is answered as a fast one, with `degraded: "credits_used_up"` |
+| 429 | `rate_limited` | the account's concurrent-turn budget, or the credential's per-minute [request limit](#request-limits) (`details.line`, `details.limit_per_min`, `details.retry_after_seconds`); retry later |
 | 429 | `quota_exceeded` | a write when the account's storage is full or its plan is not active, or a marketplace credential whose searches for the period are used up |
+
+### Request limits
+
+Requests from credentials held outside the Membase app (developer keys, connected AI apps,
+marketplace credentials) are counted per minute, REST and MCP together. The owner's own session
+in the app is not counted.
+
+| Credential | Requests a minute |
+|---|---|
+| a *My own tools* key, or a connected AI app | by plan: 30 on Starter, 120 on Standard, 300 on Pro |
+| a *My app* key | by what the account has paid in all, plans and top-ups alike: 30 before any payment, 300 from $5, 1,000 from $50, 3,000 from $500 |
+| a marketplace buyer's credential | 120, counted on the buyer's account |
+
+The count is per account and per kind of key, not per token: two *My own tools* keys share one
+limit.
 
 Uploads through `add_document` are capped at 32 MiB per file, on every plan. When the
 account's AI credits are used up, a write is still kept: its receipt says

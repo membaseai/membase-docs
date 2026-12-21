@@ -163,11 +163,11 @@ screen for the same operations is [Connect › Developer keys](/use/manage-your-
 
 | Call | Does |
 |---|---|
-| `POST /v1/keys/create` | mint a key: `name`, `profile` (`read`, `suggest` or `manage` for Read, Read & write, Full), `view_ids` (its Memories) or `all_views: true`, `profile_access`, `write_view_id` (where its writes go), `expires_in_days` (1–3650; omit for never), `replaces` (the key it rotates out) |
+| `POST /v1/keys/create` | mint a key: `name`, `profile` (`read`, `suggest` or `manage` for Read, Read & write, Full), `view_ids` (its Memories) or `all_views: true`, `profile_access`, `write_view_id` (where its writes go), `line` (`personal` for *My own tools*, the default, or `api` for *My app*: what its calls are charged to and which [request limit](/build/concepts/platform-overview/#request-limits) it has), `expires_in_days` (1–3650; omit for never), `replaces` (the key it rotates out) |
 | `POST /v1/keys/{id}/update` | change `name`, `profile`, `profile_access` or `all_views`; the next call reads the new grant |
-| `POST /v1/access/{id}/update` | the same for a key or an AI app, plus `view_ids` and `write_view_id` |
+| `POST /v1/access/{id}/update` | the same for a key or an AI app, plus `view_ids` and `write_view_id`, and a key's `line` |
 | `POST /v1/access/{id}/memories/set` | change its Memory list |
-| `GET /v1/keys/{id}/usage` | calls per day, refusals, per tool, the last twenty |
+| `GET /v1/keys/{id}/usage` | calls per day, refusals, per tool, the last twenty, and `spent`: what its calls cost |
 | `POST /v1/access/{id}/revoke` | revoke it, at once |
 
 ## OAuth, for an app that connects over MCP
