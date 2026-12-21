@@ -20,7 +20,7 @@ learned on the next run.
 | I want to | Guide |
 |---|---|
 | sign in or replay the setup tour | [Sign in](/use/getting-started/sign-in/) · [Setup guide](/use/getting-started/first-run-guide/) |
-| import my material | [Sources](/use/bring-your-material-in/bring-material-in/) · [Files](/use/bring-your-material-in/files/) · [Notion](/use/bring-your-material-in/notion/) · [Browser extension](/use/bring-your-material-in/browser-extension/) |
+| import my material | [Sources](/use/bring-your-material-in/bring-material-in/) · [Files](/use/bring-your-material-in/files/) · [Notion](/use/bring-your-material-in/notion/) · [Obsidian](/use/bring-your-material-in/obsidian/) · [Browser extension](/use/bring-your-material-in/browser-extension/) |
 | create, update, inspect or edit a Memory | [Memory](/use/manage-your-memory/memory/) |
 | talk to my assistant | [Home](/use/use-your-assistant/home/) · [Telegram](/use/use-your-assistant/telegram/) |
 | let another AI use my memory | [Connect your AI](/connect/) |
