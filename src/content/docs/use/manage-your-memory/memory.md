@@ -14,10 +14,39 @@ with the same anatomy.
 
 1. **A memory tile.** Glyph, name, and a state word only when there is one: *Add a source*
    (reads nothing yet), *Listed*, *Subscribed*.
-2. **Create memory.** Opens the Create memory dialog. **Marketplace** beside it opens memories other
-   people sell.
+2. **Create memory.** Opens the Create memory dialog, where a **Notes & documents** memory is
+   made **Fast** or **Full** ([Fast and Full](#fast-and-full)). **Marketplace** beside it opens
+   memories other people sell.
 
 The **Assistant** tile, your assistant's own memory, is always first. The home page lists the Memories before reading their contents.
+
+## Fast and Full
+
+A **Notes & documents** memory is **Fast** or **Full**. You choose under **Mode** in the Create
+memory dialog. A new memory is Fast unless you pick Full, and the mode cannot be changed after
+the memory is made. A **Photos & videos** memory has no mode.
+
+| | Fast | Full |
+|---|---|---|
+| What it keeps | your files' own text, split into passages | what AI wrote after reading your files: memory entries and memory files |
+| When you can search it | seconds after it starts learning a file | once AI has read each file, a few seconds apiece |
+| AI credits for learning | none | used when learning runs on the Membase model; none on your own AI |
+| What it reads | text files and PDFs that contain text | the same, plus images and scanned PDFs when your AI can read them |
+| Choose it when | you want your material searchable right away, in its own words | you want AI to read and organize it, for deeper answers |
+
+A chip beside the status line says which one a memory is.
+
+In a Fast memory:
+
+- **Your memory** lists the passages it learned. Each one shows the file it came from and has
+  **Forget…**. A forgotten passage stays forgotten when its file is read again.
+- Learning uses no AI credits, so it does not pause when they are used up. Chat with your
+  assistant is counted as before.
+- Something a connected app saves to it can be searched at once.
+- Images, videos and scanned PDFs are not read.
+
+Memories made before 21 December 2026 are Full and stay Full. To get the other mode, create a new
+memory and add the same sources to it.
 
 ## A memory's page
 
@@ -68,7 +97,7 @@ The line under the name is the memory's state and nothing else:
 | *Learning failed* | the last run failed; open the report, fix, learn again |
 | *Learning refused* | the last run was refused before it did any work; **Report** says why |
 | *Learning canceled* | the last run was canceled |
-| *Learning paused · AI credits used up* | your AI credits ran out; the memory stays readable, and it can learn again once you have credits |
+| *Learning paused · AI credits used up* | your AI credits ran out; the memory stays readable, and it can learn again once you have credits. A Fast memory never shows this |
 | *Starting memory…* | the memory's store is waking up |
 | *Unable to check this memory.* | the page could not read the state |
 

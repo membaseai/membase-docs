@@ -33,7 +33,7 @@ To bring in part of a vault, zip only the folders you want.
    *Source added. Learning now.*
 
 When learning finishes, inspect **Your memory** or ask about your notes. A new Memory is **Fast** unless
-you chose **Full** when you made it. A Fast one keeps your notes' own text and is ready in under
+you chose **Full** when you made it ([Fast and Full](/use/manage-your-memory/memory/#fast-and-full)). A Fast one keeps your notes' own text and is ready in under
 a minute; a Full one has AI read each note, a few seconds apiece: allow around ten minutes for a
 hundred notes.
 

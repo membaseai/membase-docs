@@ -7,6 +7,12 @@ New features and significant product changes, newest first.
 
 ## December 2026
 
+**Fast and Full memories (21 Dec).** A new memory is **Fast** or **Full**, chosen when you create
+it. A Fast memory keeps your files' own text: it can be searched seconds after a file arrives,
+and its learning uses no AI credits. A Full memory has AI read and organize your files, for
+deeper answers. New memories are Fast unless you pick Full; memories you already had are Full
+and stay as they are. [Memory](/use/manage-your-memory/memory/#fast-and-full).
+
 **Conversations can always be continued (1 Dec).** A conversation on Home no longer ends.
 **Archive** moves it out of the list; it stays readable, and sending to it continues it.
 **Unarchive** brings it back. [Home](/use/use-your-assistant/home/).
