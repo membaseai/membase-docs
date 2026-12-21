@@ -35,12 +35,12 @@ level **Read**; read-only.
 
 `POST /v1/search`
 
-Passages the Memories in reach hold on a question, most relevant first. A Memory that could not answer, or whose passages all lost to `limit`, is named in `partial`.
+Passages the Memories in reach hold on a question, most relevant first. A Memory that could not answer, or whose passages all lost to `limit`, is named in `partial`. `degraded` is there, as `credits_used_up`, when the AI credits for a full search are spent and the fast one answered instead.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `limit` | integer or null | no | How many passages in all, 1–50. |
-| `mode` | string | no | `full`: the engine's whole retrieval. `fast`: one round, no model call. |
+| `mode` | string or null | no | How deep a full Memory looks: `full` (the default) is its engine's whole retrieval, with model calls; `fast` is one round of retrieval, no model call. A fast Memory is always answered from fast memory, whichever is named. |
 | `q` | string | yes | The question, in natural language. |
 
 ### `list_memories` — List entries
@@ -136,12 +136,13 @@ level **Read**; read-only.
 
 `GET /v1/documents`
 
-The material the Memories in reach were given, newest first; every kind unless `kind` narrows it (a kind added later is listed too).
+The material the Memories in reach were given, newest first; every kind unless `kind` narrows it (a kind added later is listed too). `next_cursor` continues the walk — a keyset, so a document added meanwhile cannot shift the window and make the walk skip or repeat.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `kind (query)` | string or null | no | `file` (a file or page) or `note` (an entry as said); omit for both. |
 | `limit (query)` | integer or null | no | How many, newest first: 1–1000, default 100. |
+| `cursor (query)` | string | no | A `next_cursor` from a previous answer, to continue past it. Opaque, and it does not expire. Follow it until an answer has none; `has_more` says there is more, and a page shorter than `limit` is not the end when `kind` filtered it. |
 
 ### `get_document` — Get one document
 
@@ -167,6 +168,7 @@ Hand in a document (text or a url) to the memory this key's writes go to.
 |---|---|---|---|
 | `content` | string or null | no | The document's full text. |
 | `custom_id` | string | no | Your own id; adding the same custom_id again is a no-op. |
+| `metadata` | object or null | no | Your own structured data about this document, returned verbatim by `get_document` and `list_documents`. Never read by the memory engine: it is kept beside the document, not in it, so nothing here is learned. At most 64 KB as JSON; larger is refused rather than truncated. |
 | `title` | string | no |  |
 | `url` | string or null | no | A public web address to fetch instead. |
 
@@ -248,6 +250,14 @@ One answer from the memory itself — the engine reads the Memories in reach and
 
 ## Media files
 
+`GET /v1/documents/{document_id}/file`
+
+The document itself — the material it was handed, byte for byte. Held with `get_document`, whose grant every level carries. ⚠️ No `Range`, unlike a media file: what is stored carries a frontmatter block this strips off, so an offset a caller computed over the document they sent would not line up with the file. Whole, or not at all.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `document_id (path)` | string | yes |  |
+
 `GET /v1/media/{media_id}/file`
 
 The photo or video itself, streamed (a `Range` header serves part of a video); the address is a media item's `file_url`. Held with `get_media`.
@@ -265,6 +275,12 @@ A thumbnail of a photo, or the frame of a video moment; the address is a media i
 |---|---|---|---|
 | `media_id (path)` | string | yes |  |
 | `thumb (path)` | string | yes |  |
+
+`POST /v1/memories/search`
+
+The same search as `POST /v1/search`, addressed under the resource it searches. A synonym, added deliberately and cheaply (2026-12-13). Search is the one operation that lives in two shapes — `/v1/search` for entries and `/v1/media/search` for media — so a reader cannot tell from the surface where a third searchable resource would go. This route makes `<resource>/search` the pattern and leaves `/v1/search` serving forever: it is the name every SDK, the skill and the MCP tool table already carry, and the tool is `search_memories` on both. ⛔ Not a deprecation — nothing is to be migrated off `/v1/search`, and the tool table still names it as the one REST twin.
+
+_No parameters._
 
 ## Retired names
 
@@ -292,7 +308,7 @@ Names from earlier versions of the protocol. `tools/list` does not offer them, a
 | 404 | `not_found` | an id that is not this credential's to read: outside its reach, deleted, or not one of ours |
 | 422 | `validation` | a malformed body: a field missing, of the wrong type, or unknown (`container` included), or a search `limit` outside 1–50 |
 | 422 | `write_target_required` | a write from a credential that reaches no text Memory, or several and has none chosen for its writes (**Writes go to** on its page) |
-| 422 | `capability_unavailable` | the account's memory cannot run a turn here (no model); with `details.reason: "dormant"`, the account's paid plan has ended and its memory is asleep until the owner renews |
+| 422 | `capability_unavailable` | the account's memory cannot run a turn here (no model) |
 | 428 | `confirmation_required` | a destructive verb without `confirm=true`; nothing changed, and `details.id` names the target |
 | 429 | `rate_limited` | the account's concurrent-turn budget, or too many requests on one credential |
 | 429 | `quota_exceeded` | a write when the account's storage is full or its plan is not active, or a marketplace credential whose searches for the period are used up |

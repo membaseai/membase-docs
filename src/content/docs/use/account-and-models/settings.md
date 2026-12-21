@@ -22,11 +22,41 @@ Pick **Light**, **Dark** or **Match system**.
 
 ## Plan & usage
 
-Review your plan, your **Storage** used against its quota, and your **AI credits** used (a paid plan's
-renew each period; the Free plan's 50 are a one-off allowance). A chat message on the Membase model uses 1 credit; learning uses 1 per file it reads,
-up to 10 a run; your own model key or Claude or ChatGPT account uses none. When credits run
-out, your memory stays readable, but learning and chat that use the Membase model pause until
-you have credits again.
+Review your plan, your **Storage** used against its quota, and your **AI credits** used.
+
+| Plan | AI credits |
+|---|---|
+| Starter | 50, once |
+| Standard | 500 a month |
+| Pro | 1,500 a month |
+
+One credit is about one chat message on the Membase model. Learning, full search and the API
+use credits too when they run on the Membase model, by how much work they do. Work on your own
+AI (a model key, or your Claude or ChatGPT account) uses none, and neither does learning in a
+[Fast memory](/use/manage-your-memory/memory/#fast-and-full). The hint beside **AI credits**
+says when they renew. Several months bought at once bring a month's credits each month.
+
+When credits run out, your memory stays readable. Chat says *AI credits used up* and offers the
+ways to continue. Learning stops between two files, keeps what it learned, and carries on by
+itself when you have credits again. A full search answers as a fast one.
+
+### Balance
+
+A balance lets you keep working after your plan's AI credits are used up. **Add balance** adds
+$10, $25, $50 or $100, paid by **Card** or in **USDC**, and what you add is valid for 12 months.
+If a card payment is charged tax, your balance still gets the full amount you chose.
+
+After your first payment, three settings appear under **Balance**:
+
+- **Use balance for chat and learning** is off until you turn it on, so nothing in the app
+  spends your balance unnoticed. Ticking **Use it when AI credits run out** in the Add balance
+  dialog turns it on.
+- **Use balance for API** is on from the start. It covers developer keys made for
+  [*My app*](/use/manage-your-memory/connect/#create-a-key).
+- **Monthly limit** is the most your balance gives in one month. **Change** sets it, up to your
+  account's maximum.
+
+The plan's credits are always used first; the balance is used only when they are gone.
 
 Select **Upgrade** to view available plans and their terms, monthly or yearly. Check the
 confirmation before making a payment or changing your plan.
@@ -53,8 +83,8 @@ Plans and prices are on [membase.com/pricing](https://membase.com/pricing).
 
 ## Transactions
 
-Review payments sent and received, each with its receipt, including plan payments and
-marketplace purchases.
+Review payments sent and received, each with its receipt, including plan payments, balance
+top-ups and marketplace purchases.
 
 ## Data & export
 

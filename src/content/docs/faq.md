@@ -49,10 +49,12 @@ does not revoke its Membase authorization.
 
 ## Which model does it use? Do I need my own key?
 
-Not to start. A free account includes AI credits, used by the assistant and by learning
+Not to start. The Starter plan includes 50 AI credits, used by the assistant and by learning
 ([pricing](https://membase.com/pricing)). When they are used up, your memories stay readable,
-but learning pauses and the assistant stops answering. Choose a plan, or add your own model key
-or Claude or ChatGPT account in **AI Setup**.
+but learning pauses and the assistant stops answering. Choose a plan,
+[add balance](/use/account-and-models/settings/#balance), or add your own model key
+or Claude or ChatGPT account in **AI Setup**. A [Fast memory](/use/manage-your-memory/memory/#fast-and-full)
+learns without AI credits.
 [AI Setup](/use/account-and-models/ai-setup/).
 
 ## What is the profile?

@@ -154,7 +154,7 @@ Look up the word on screen.
 | *Learning failed* | the last run did not finish | open **Report**; usually the model source is off or a source needs reauthorization |
 | *Not learned yet* | it has never learned | select **Learn now** |
 | *Learning refused* | the run was refused before it started | open **Report**; usually no model source |
-| *Learning paused · AI credits used up* | your AI credits ran out | upgrade your plan (a paid plan's credits renew each period; the Free plan's 50 are one-off), add a model key, or connect a Claude or ChatGPT account |
+| *Learning paused · AI credits used up* | your AI credits ran out | upgrade your plan (a paid plan's credits renew each month; the Starter plan's 50 are one-off), [add balance](/use/account-and-models/settings/#balance), add a model key, or connect a Claude or ChatGPT account. Learning carries on by itself once you have credits |
 | *Add a source* on the tile | reads nothing yet | Add card |
 
 ### On a source

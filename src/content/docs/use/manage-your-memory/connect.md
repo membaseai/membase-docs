@@ -87,7 +87,7 @@ commands. It reaches your memory the way a connected app does, over the memories
 at an access level you pick, for as long as you say. Connected apps do not need one; they
 approve on the consent card.
 
-The **Developer keys** tab lists your keys. Every key is one row: name and hint, **Access**,
+The **Developer keys** tab lists your keys. Every key is one row: name and hint, **Used for**, **Access**,
 **Memories**, **Expires**, **Last used**. Once you have a key, **Active**, **Expired** and **Revoked** filter the
 list; a key that has stopped working stays listed for 30 days so you can see what it was.
 **Create key** makes one and **API reference** opens the API docs; the name opens the key's
@@ -117,6 +117,9 @@ the detailed instructions. The API is documented on the developer docs'
 ![Create a developer key](/images/shots/developer-key-create.png)
 
 1. **Name** (1) it after what will hold it, for example *nightly-notes script*, so a revocation stops one thing.
+   Under the name, pick what the key is **Used for**:
+   - **My own tools** (*Uses your plan*) — your own scripts and AI tools. It starts here.
+   - **My app** (*Your plan, then your balance*) — a product you build on the API. When your plan's AI credits are used up, its calls draw on your [balance](/use/account-and-models/settings/#balance).
 2. Pick the **Access** (2). It starts at **Read & write**:
    - **Read** — search and list. It cannot change anything.
    - **Read & write** — also adds entries and documents.
@@ -139,14 +142,29 @@ Using the key from a script or an SDK is the developer [Quickstart](/build/getti
 using it in Claude Code, Codex, Cursor or Kimi Code is on each client's page under
 [Connect your AI](/connect/).
 
+### Request limits
+
+Requests from developer keys and connected AI apps are limited per minute, REST and MCP
+together. The Membase app itself is not counted.
+
+| Used for | Requests a minute |
+|---|---|
+| **My own tools**, and connected AI apps | 30 on Starter, 120 on Standard, 300 on Pro |
+| **My app** | 30 before any payment; 300 once you have paid $5 in all, 1,000 from $50, 3,000 from $500. Plan payments and balance top-ups both count |
+
+A request over the limit is refused with `429 · rate_limited`; wait a minute and send it again.
+With a **My app** key, the **Developer keys** tab also shows **API usage**: what those keys
+used this month.
+
 ### A key's page
 
 ![A key's page](/images/shots/developer-key-page.png)
 
 - **The head** — the name (click it to rename), the hint, its status, when it was created and when it expires, **Rotate…** and **Revoke…**. The expiry cannot be extended; to change it, rotate.
+- **Used for** — switch between **My own tools** and **My app**. The token stays the same.
 - **Access** — change the level with the segmented control; the tools it now holds are listed under it. The token stays the same, and the new level applies on the key's next call, whether you raise or lower it.
 - **Memories it can use** — a switch for *All your memories, including new ones*, one per memory, and one for *Your profile*. *Writes here* marks where its writes go. Off takes effect on the key's next call.
-- **Usage** — calls in the last 30 days (press *Last 30 days* to switch to 7), how many were **refused** (the key asked for a memory or a tool it does not have), and the tool it calls most.
+- **Usage** — calls in the last 30 days (press *Last 30 days* to switch to 7), how many were **refused** (the key asked for a memory or a tool it does not have), the tool it calls most, and what its calls cost.
 - **Recent calls** — the last calls one by one: tool, memory, what came back, when. A refused call is red and says why.
 
 Which memories a key reaches can also be switched on the memory's own page under **Use in**,
