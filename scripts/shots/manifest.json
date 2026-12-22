@@ -1,10 +1,10 @@
 {
-  "sha": "4948565c",
+  "sha": "1850bb5c",
   "viewport": {
     "width": 1440,
     "height": 900
   },
-  "generated": "2026-12-01T12:31:22Z",
+  "generated": "2026-12-22T06:49:45Z",
   "shots": {
     "home-anatomy": {
       "file": "home-anatomy.png",
@@ -32,8 +32,8 @@
       "wait": "[data-testid='memory-home']",
       "caption": "Create memory: a name and what it should keep, then Continue.",
       "source": "https://app.membase.com",
-      "sha": "4948565c",
-      "generated": "2026-12-01T11:44:33Z"
+      "sha": "1850bb5c",
+      "generated": "2026-12-22T06:47:40Z"
     },
     "memory-home": {
       "file": "memory-home.png",
@@ -45,8 +45,8 @@
       "wait": "[data-testid='memory-home']",
       "caption": "Memory home: one tile per memory.",
       "source": "https://app.membase.com",
-      "sha": "4948565c",
-      "generated": "2026-12-01T11:44:33Z"
+      "sha": "1850bb5c",
+      "generated": "2026-12-22T06:47:40Z"
     },
     "memory-page": {
       "file": "memory-page.png",
@@ -59,8 +59,8 @@
       "wait": "[data-testid='memory-home']",
       "caption": "A memory's page: Learn now, Settings, and the Add card.",
       "source": "https://app.membase.com",
-      "sha": "4948565c",
-      "generated": "2026-12-01T11:44:33Z"
+      "sha": "1850bb5c",
+      "generated": "2026-12-22T06:47:40Z"
     },
     "memory-page-anatomy": {
       "file": "memory-page-anatomy.png",
@@ -75,8 +75,8 @@
       "wait": "[data-testid='memory-home']",
       "caption": "Anatomy of a memory's page.",
       "source": "https://app.membase.com",
-      "sha": "4948565c",
-      "generated": "2026-12-01T11:44:33Z"
+      "sha": "1850bb5c",
+      "generated": "2026-12-22T06:47:40Z"
     },
     "memory-settings": {
       "file": "memory-settings.png",
@@ -139,24 +139,25 @@
       "wait": "[data-testid='developer-key-row']",
       "caption": "Developer keys: one row per key, with its access, memories, expiry and last use.",
       "source": "https://app.membase.com",
-      "sha": "4948565c",
-      "generated": "2026-12-01T11:44:33Z"
+      "sha": "1850bb5c",
+      "generated": "2026-12-22T06:47:40Z"
     },
     "developer-key-create": {
       "file": "developer-key-create.png",
       "route": "/connect/keys",
       "selectors": [
         "[data-testid='developer-key-name']",
+        "[data-testid='developer-key-line']",
         "[data-testid='grant-access']",
         "[data-testid='grant-memories']",
         "[aria-label='Expiry']",
         "[data-testid='developer-key-create']"
       ],
       "wait": "[data-testid='developer-key-new']",
-      "caption": "Create a developer key: the name, the access, the memories, the expiry.",
+      "caption": "Create a developer key: the name, what it is used for, the access, the memories, the expiry.",
       "source": "https://app.membase.com",
-      "sha": "4948565c",
-      "generated": "2026-12-01T11:49:20Z"
+      "sha": "1850bb5c",
+      "generated": "2026-12-22T06:49:45Z"
     },
     "developer-key-token": {
       "file": "developer-key-token.png",
@@ -179,8 +180,8 @@
       "wait": "[data-testid='developer-key-row']",
       "caption": "A key's page: access, memories it can use, usage and recent calls.",
       "source": "https://app.membase.com",
-      "sha": "4948565c",
-      "generated": "2026-12-01T11:44:33Z"
+      "sha": "1850bb5c",
+      "generated": "2026-12-22T06:49:45Z"
     },
     "space-page": {
       "file": "space-page.png",
@@ -287,8 +288,8 @@
       "wait": "[data-testid='settings-page']",
       "caption": "Settings.",
       "source": "https://app.membase.com",
-      "sha": "4948565c",
-      "generated": "2026-12-01T11:44:33Z"
+      "sha": "1850bb5c",
+      "generated": "2026-12-22T06:47:40Z"
     },
     "tour-name-card": {
       "file": "tour-name-card.png",
@@ -359,5 +360,5 @@
       "generated": "2026-12-01T12:12:53Z"
     }
   },
-  "source": "http://127.0.0.1:18793"
+  "source": "https://app.membase.com"
 }

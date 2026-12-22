@@ -91,6 +91,7 @@ class Shot:
     caption: str = ""
     remote_only: bool = False  # needs a real account (learned content, a conversation)
     local_only: bool = False  # an empty state the populated demo account no longer has
+    height: int = 0  # a taller viewport, for a dialog that does not fit the usual one
 
 
 OVERLAY_JS = """
@@ -651,17 +652,21 @@ SHOTS: list[Shot] = [
         before=[
             close_tour,
             click("developer-key-new", "[data-testid='developer-key-dialog']"),
+            # "Used for" arrives with the account's usage, a moment after the dialog opens.
+            lambda p, c: p.wait_for_selector("[data-testid='developer-key-line']", timeout=20000),
             fill("developer-key-name", "nightly-notes script"),
         ],
         clip="[role='dialog']",
+        height=1300,  # the whole form: with three memories it is taller than the usual viewport
         marks=[
             Mark("[data-testid='developer-key-name']", 1),
-            Mark("[data-testid='grant-access']", 2),
-            Mark("[data-testid='grant-memories']", 3),
-            Mark("[aria-label='Expiry']", 4),
-            Mark("[data-testid='developer-key-create']", 5),
+            Mark("[data-testid='developer-key-line']", 2),
+            Mark("[data-testid='grant-access']", 3),
+            Mark("[data-testid='grant-memories']", 4),
+            Mark("[aria-label='Expiry']", 5),
+            Mark("[data-testid='developer-key-create']", 6),
         ],
-        caption="Create a developer key: the name, the access, the memories, the expiry.",
+        caption="Create a developer key: the name, what it is used for, the access, the memories, the expiry.",
     ),
     Shot(
         id="developer-key-token",
@@ -697,9 +702,10 @@ SHOTS: list[Shot] = [
             seed,
             close_tour,
             lambda p, c: (
-                p.locator("[data-testid='developer-key-row']").first.get_by_test_id(
-                    "developer-key-open"
-                ).click(),
+                # The key that has made calls, wherever the list puts it.
+                p.locator("[data-testid='developer-key-row']", has_text="nightly-notes script")
+                .first.get_by_test_id("developer-key-open")
+                .click(),
                 p.wait_for_selector("[data-testid='key-usage']", timeout=20000),
                 p.wait_for_timeout(1500),
             ),
@@ -904,6 +910,7 @@ def main(argv: list[str]) -> int:
                     continue
                 print("shot", shot.id)
                 try:
+                    page.set_viewport_size({**VIEWPORT, "height": shot.height or VIEWPORT["height"]})
                     page.goto(base + shot.route, wait_until="domcontentloaded", timeout=45000)
                     _wait_shell(page)
                     page.wait_for_selector(shot.wait, timeout=30000)

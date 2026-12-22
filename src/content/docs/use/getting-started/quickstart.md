@@ -26,7 +26,8 @@ the same path; follow it, or close it with × and follow the steps below.
 
 ![Memory page on a new account](/images/shots/memory-home-empty.png)
 
-3. Give it a name ①. Leave **Keeps** on **Notes & documents**. Under *What should it keep?*, leave
+3. Give it a name ①. Leave **Keeps** on **Notes & documents** and **Mode** on **Fast**
+   ([Fast and Full](/use/manage-your-memory/memory/#fast-and-full)). Under *What should it keep?*, leave
    **Anything useful** or pick another. Press
    **Continue** ②. The next step asks where the memory should learn from; press **Skip for now**
    to add from the memory's page, as below.
