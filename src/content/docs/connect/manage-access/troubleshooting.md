@@ -57,7 +57,6 @@ Look up the word on screen, or the status in the answer.
 | `422 · validation` | a required field is missing or has the wrong type, or a field the API does not know (a `container`, a `model` on ask); `details.fields` names it | fix the request |
 | `422 · write_target_required` | a write from a key or app that reaches several text Memories with none picked for writes; nothing was written | pick one under **Writes go to** on its page |
 | `422 · capability_unavailable` | the account's memory could not be reached, or did not answer in time | retry in a moment; if it persists, contact support with the error and trace ID |
-| `422 · reason: dormant` | the account's paid plan has ended, so its memory is asleep; nothing is lost | the account owner renews the plan or chooses another ([pricing](https://membase.com/pricing)) |
 | `202` with `learning.reason: credits_used_up` | the write was kept, but the account's AI credits are used up, so it is not learned yet; search still answers from what is already learned | the account owner chooses a plan, adds a model key, or connects a Claude or ChatGPT account in Membase |
 | `429 · rate_limited` | the account's concurrent-turn budget | retry later; the SDK retries twice with backoff |
 | `202` with `id: null` | the folder sync had not written the row yet | list the documents in a moment |

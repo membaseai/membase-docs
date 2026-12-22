@@ -71,8 +71,7 @@ carries its `mem_` id (read it again with `memories.get(id)`), `type: "document"
 from a document. `limit` is how many in all (1–50), not per Memory. `partial` names each Memory
 that could not answer or whose passages all lost to `limit` (`reason: "truncated"`); the
 others still answered. A Memory that could not answer says why when you can act on it, with a
-`message`: `reason: "dormant"` (the account's paid plan has ended, so its memory was not
-searched) or `reason: "quota_exceeded"` (a bought Memory whose searches for the period are
+`message`: `reason: "quota_exceeded"` (a bought Memory whose searches for the period are
 used up). Any other failure is `reason: "error"`. `mode="fast"` is one round of retrieval
 with no model call, for recall before every turn of an agent whose own model judges what it is
 handed; the default `full` is the engine's whole retrieval.
@@ -335,7 +334,7 @@ is no separate rules call.
 | deletes the Memory | its `memory_name` no longer appears; searches no longer answer from it |
 | has no working model for its agent | a failed turn, surfaced as `422 · capability_unavailable` or a search entry in `partial` (`reason: "error"`); stored memory remains, documents may wait unread. Read `code` on a `422`: `validation` there is a request the API cannot take, and `write_target_required` a write with nowhere to land, not a model problem |
 | has used up its AI credits | what was learned stays searchable; a write is kept but not learned (`reason: "credits_used_up"` on its receipt) and a full search is answered as a fast one (`degraded: "credits_used_up"`), until they choose a plan, add balance, add an API key or connect a Claude or ChatGPT account. A **My app** key draws on the balance by itself. A Fast Memory keeps learning: it uses no credits |
-| is on a paid plan whose period has ended | `422 · capability_unavailable` with `details.reason: "dormant"` until they renew; a search names each Memory in `partial` with `reason: "dormant"` instead of answering nothing. Deleting and forgetting still work |
+| is on a paid plan whose period has ended | the account is on the Starter plan and keeps working, within Starter's AI credits, storage and request limit; the rows above say what code sees when one of those runs out |
 | already has two agent turns running, or a token exceeds its per-minute request limit | `429 · rate_limited`. The turn limit hits agent turns (search is not held to it; `add_document` never is, its learning waits as `pending`); the per-minute [request limit](/build/concepts/platform-overview/#request-limits) hits any call, search and `add_document` included, REST and MCP together. `details` carries `limit_per_min` and `retry_after_seconds`; no `Retry-After` header is sent; the SDK backs off and retries twice |
 
 ## Rules of the road
