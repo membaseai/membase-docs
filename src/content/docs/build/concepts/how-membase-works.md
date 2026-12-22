@@ -75,9 +75,8 @@ Memory in `partial` with `reason: "error"`. A document can remain unread until t
 is resolved and learning completes. When the AI credits are used up, what was learned stays
 searchable, and learning pauses: a write is kept, and its receipt says
 `reason: "credits_used_up"` with a `message` for the person. An account whose paid plan has
-ended answers `422 · capability_unavailable` with `details.reason: "dormant"` (in a search,
-`reason: "dormant"` in `partial`) until its owner renews. Follow the returned recovery
-guidance.
+ended is on the Starter plan: its memory keeps answering, within Starter's AI credits and
+storage. Follow the returned recovery guidance.
 
 ## Access and confirmation
 

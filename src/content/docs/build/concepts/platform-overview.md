@@ -48,7 +48,7 @@ that reaches several and has none chosen is refused with `422 write_target_requi
 | [AI Setup](/use/account-and-models/ai-setup/) | connect the account's own AI, and choose what Memories learn on | `422 · capability_unavailable` when there is no model |
 | [Connect](/use/manage-your-memory/connect/) | connect AI apps (**AI apps** tab) and create keys (**Developer keys** tab) | consent tokens and developer keys: [Authentication & Scopes](/build/reference/authentication/) |
 | [Marketplace](/use/share-and-trade/marketplace/) | sell and buy access to a Memory | a buyer's credential, `search_memories` |
-| [Settings](/use/account-and-models/settings/) | plan and AI credits, export, delete | a write's receipt with `learning.reason: "credits_used_up"` when the AI credits are used up; `422 · capability_unavailable` with `details.reason: "dormant"` when a paid plan has ended |
+| [Settings](/use/account-and-models/settings/) | plan and AI credits, export, delete | a write's receipt with `learning.reason: "credits_used_up"` when the AI credits are used up; an account whose paid plan has ended is on Starter |
 
 ## Credentials
 
@@ -103,7 +103,6 @@ covers partial failures, deferred learning and timeouts.
 | 422 | `write_target_required` | a write from a credential that reaches no text Memory, or several with none chosen |
 | 428 | `confirmation_required` | a delete or forget without `confirm=true`; nothing changed (a credential that holds no destructive verb gets `403` first) |
 | 422 | `capability_unavailable` | the account's memory cannot run a turn here (no agent container, no model) |
-| 422 | `capability_unavailable` | with `details.reason: "dormant"`: the account's paid plan has ended, and its memory is asleep until the owner renews or chooses another plan |
 | 402 | `payment_required` | work that needs AI credits (`ask`, an agent turn) when the plan's credits are used up and the balance cannot cover it; `details.resets_at` says when the credits renew. A full search is not refused: it is answered as a fast one, with `degraded: "credits_used_up"` |
 | 429 | `rate_limited` | the account's concurrent-turn budget, or the credential's per-minute [request limit](#request-limits) (`details.line`, `details.limit_per_min`, `details.retry_after_seconds`); retry later |
 | 429 | `quota_exceeded` | a write when the account's storage is full or its plan is not active, or a marketplace credential whose searches for the period are used up |

@@ -24,8 +24,8 @@ The [quickstart](/build/getting-started/api-quickstart/) includes bounded pollin
 
 ## Search returns no results
 
-1. Inspect `partial`. A Memory named there could not answer (`reason: "dormant"`,
-   `"quota_exceeded"` or `"error"`) or lost every passage to `limit` (`"truncated"`); do not
+1. Inspect `partial`. A Memory named there could not answer (`reason: "quota_exceeded"`
+   or `"error"`) or lost every passage to `limit` (`"truncated"`); do not
    treat it as proof that no relevant memory exists. Read its `message` when there is one.
 2. Check reach: `GET /v1/capabilities` names the Memories the key reaches (`memories`). Search
    considers only those.
@@ -61,7 +61,6 @@ explains the credential model.
 |---|---|
 | `400 · validation` or `422 · validation` | `400` is the service's own check: an empty `q`, both or neither of `content` and `url`, a list `limit` outside 1–1000. `422 · validation` is a missing, mistyped or unknown body field (a `container` included), or a search `limit` outside 1–50. Read `code`, not only the status. |
 | `422 · capability_unavailable`, or a Memory in `partial` with reason `error` | Check AI Setup and the Memory agent's model setting; inspect its Report. |
-| `422 · capability_unavailable` with `details.reason: dormant` (in a search, the Memory is named in `partial` with `reason: "dormant"`) | The account's paid plan has ended, so its memory is asleep. The owner renews or chooses another plan; nothing is lost. Deleting and forgetting still work. |
 | A write's receipt says `reason: "credits_used_up"` | The account's AI credits are used up. The write is kept; memory stays readable; learning is paused. The owner chooses a plan, adds an API key or connects a Claude or ChatGPT account under AI Setup. |
 | `429 · rate_limited` | The account already has two agent turns running, the service is running as many agent turns as it can at once (`details.scope: "process"`), or the credential exceeded its per-minute [request limit](/build/concepts/platform-overview/#request-limits) (`details.limit_per_min`, `details.retry_after_seconds`). The per-minute limit applies to every call, REST and MCP together, search and `add_document` included; only the two-turn limit spares them (`add_document` defers its learning instead). No `Retry-After` header is sent; back off exponentially, as the SDK does. Do not start a parallel retry loop. |
 | `429 · quota_exceeded` | `add_document` or `add_memory` when the account's storage is full (`details.meter: "storage"`) or its plan is not active (`details.meter: "plan"`). Retrying does not help; free space in Files, get more storage or renew the plan. |
