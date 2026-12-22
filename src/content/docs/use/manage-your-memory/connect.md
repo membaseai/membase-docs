@@ -117,16 +117,16 @@ the detailed instructions. The API is documented on the developer docs'
 ![Create a developer key](/images/shots/developer-key-create.png)
 
 1. **Name** (1) it after what will hold it, for example *nightly-notes script*, so a revocation stops one thing.
-   Under the name, pick what the key is **Used for**:
+2. Pick what the key is **Used for** (2):
    - **My own tools** (*Uses your plan*) — your own scripts and AI tools. It starts here.
    - **My app** (*Your plan, then your balance*) — a product you build on the API. When your plan's AI credits are used up, its calls draw on your [balance](/use/account-and-models/settings/#balance).
-2. Pick the **Access** (2). It starts at **Read & write**:
+3. Pick the **Access** (3). It starts at **Read & write**:
    - **Read** — search and list. It cannot change anything.
    - **Read & write** — also adds entries and documents.
    - **Full** — also deletes documents and forgets entries. Each of those calls must still say so explicitly; a key never removes anything on its own.
-3. Pick the **Memory access** (3). **All your memories, including new ones** and **Your profile** start ticked. Untick *All* to tick single memories instead. **Your profile** is the standing facts your assistant keeps about you. If the key may write and reaches more than one memory, **Writes go to** asks where its writes land.
-4. Pick when it **Expires** (4): **Never** (the default), **30 days**, **90 days** or **1 year**.
-5. Press **Create key** (5).
+4. Pick the **Memory access** (4). **All your memories, including new ones** and **Your profile** start ticked. Untick *All* to tick single memories instead. **Your profile** is the standing facts your assistant keeps about you. If the key may write and reaches more than one memory, **Writes go to** asks where its writes land.
+5. Pick when it **Expires** (5): **Never** (the default), **30 days**, **90 days** or **1 year**.
+6. Press **Create key** (6).
 
 ![The token, once](/images/shots/developer-key-token.png)
 

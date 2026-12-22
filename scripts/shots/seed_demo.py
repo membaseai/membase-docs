@@ -161,20 +161,27 @@ def main() -> int:
     # 2. Two memories.
     views = call("GET", "/v1/memory-views")["views"]
 
-    def ensure_view(name: str, query: str) -> dict:
+    def ensure_view(name: str, query: str, mode: str) -> dict:
         for v in views:
             if v["name"] == name:
                 return v
-        v = call("POST", "/v1/memory-views", json={"name": name, "query": query})
+        v = call(
+            "POST", "/v1/memory-views/create", json={"name": name, "query": query, "mode": mode}
+        )
         views.append(v)
         return v
 
+    # One of each mode: the guide's memory pages describe what a Full memory learned (entries
+    # and memory files), and the Memory home shows a Fast one beside it.
     lumen = ensure_view(
         "Lumen project",
         "Decisions, conventions and open questions in the Lumen app, with the reason behind each",
+        "full",
     )
     reading = ensure_view(
-        "Reading notes", "What I took away from each book chapter or article, and what I applied"
+        "Reading notes",
+        "What I took away from each book chapter or article, and what I applied",
+        "fast",
     )
     log("views", lumen["id"], reading["id"])
 
@@ -358,13 +365,13 @@ def main() -> int:
         answer = str(out.get("answer") or out.get("text") or "").strip()
         call(
             "POST",
-            f"/v1/conversations/{conv['id']}/messages",
+            f"/v1/conversations/{conv['id']}/send",
             json={"role": "user", "text": question},
         )
         if answer:
             call(
                 "POST",
-                f"/v1/conversations/{conv['id']}/messages",
+                f"/v1/conversations/{conv['id']}/send",
                 json={
                     "role": "assistant",
                     "text": answer,
