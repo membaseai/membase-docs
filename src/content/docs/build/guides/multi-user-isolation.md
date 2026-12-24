@@ -1,17 +1,20 @@
 ---
-title: "Multi-user isolation"
+title: "Isolation between accounts"
 description: "The account is the tenant. What that means for a product that serves many people, and the three ways to reach each person's memory with their own credential."
 ---
 
 The account is the tenant. What that means for a product that serves many people, and the three ways to reach each person's memory with their own credential.
 
-In Membase **the person owns the memory**, not the application. There is no application-wide
-key, no master credential and no per-user tag inside a shared store. Every credential belongs
-to one account, reaches only that account's Memories, and was minted by that account's owner.
+This page is about accounts, where **the person owns the memory**, not the application. A
+developer key or a consent token belongs to one account, reaches only that account's
+Memories, and was minted by that account's owner. No such credential reaches a second person.
 
-If you have used a memory API where you tag content with a *user id* or *container tag* and
-one key reaches them all: that is not this. Here a Memory is one of the person's own
-(a topic such as *Project decisions*), not a tenant, and no request names one.
+If you want the memory API where your server holds one key and names a memory on each
+call, that is a [project](/projects/): memory that belongs to your product, usually with one
+memory per user. The two models are compared on [Projects](/projects/#a-project-or-a-persons-own-account).
+The rest of this page is for products whose users each have their own Membase account. There,
+a Memory is one of the person's own (a topic such as *Project decisions*), not a tenant, and no
+request names one.
 
 ## The boundary
 

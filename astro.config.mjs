@@ -258,7 +258,7 @@ export default defineConfig({
             "slug": "build/guides/memory-operations"
           },
           {
-            "label": "Multi-user isolation",
+            "label": "Isolation between accounts",
             "slug": "build/guides/multi-user-isolation"
           }
         ]
@@ -317,6 +317,44 @@ export default defineConfig({
             "slug": "build/reference/troubleshooting"
           }
         ]
+      }
+    ]
+  },
+  {
+    "label": "Projects",
+    "badge": { "text": "Experimental", "variant": "caution" },
+    "items": [
+      {
+        "label": "Projects",
+        "slug": "projects"
+      },
+      {
+        "label": "Quickstart",
+        "slug": "projects/quickstart"
+      },
+      {
+        "label": "Memory isolation and lifecycle",
+        "slug": "projects/memory-isolation"
+      },
+      {
+        "label": "Use memory in your assistant",
+        "slug": "projects/assistant"
+      },
+      {
+        "label": "Test and debug",
+        "slug": "projects/test-and-debug"
+      },
+      {
+        "label": "Billing and limits",
+        "slug": "projects/billing-and-limits"
+      },
+      {
+        "label": "Access and team",
+        "slug": "projects/access-and-team"
+      },
+      {
+        "label": "API reference",
+        "slug": "projects/api-reference"
       }
     ]
   },

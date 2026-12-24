@@ -1,0 +1,169 @@
+---
+title: "Projects quickstart"
+description: "Create a project and a project key, add funds, then create a memory, write an entry and search."
+sidebar:
+  label: "Quickstart"
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Create a project and a project key, add funds, then create a memory, write an entry and search.
+
+:::caution[Experimental]
+Projects are experimental. They are not available on every account yet, and the API on these
+pages can change.
+:::
+
+You need a Membase account. Run these calls from your server or your terminal, not from a
+browser or a mobile app.
+
+## 1. Create a project and a project key
+
+1. In the app, open the switcher at the top of the sidebar and create an organization. It
+   comes with a first project.
+2. Open **API keys** and select **Create key**.
+3. Name the key and choose its access:
+
+| Access | It can |
+|---|---|
+| **Read** | search, list and read |
+| **Read & write** | the same, and create memories and write entries |
+| **Full** | the same, and forget entries and delete memories |
+
+Choose **Read & write** for this guide. Copy the key now. It is shown only once.
+
+```bash
+export MEMBASE_PROJECT_KEY="mbp_…"
+```
+
+## 2. Add funds
+
+Open **Billing** under the organization and add $5 to $1,000, by card or with USDC.
+
+Searches and writes cost money. The prices are on the same page. Creating, listing and reading
+are free. A project has no free usage, so without funds the write in step 3 returns
+`402 payment_required`.
+
+## 3. Create a memory, write, search
+
+Create a memory before you write to it. You choose its memory ID. This guide uses a user id,
+`user_4821`.
+
+A write does not create a memory. This way a mistyped memory ID returns `404` and does not
+make a new, empty memory. You can create the same memory twice without harm.
+
+<Tabs syncKey="lang">
+
+<TabItem label="curl">
+
+```bash
+API=https://api.app.membase.com/v1
+
+# Create a memory. Here: one per user of your product. Safe to repeat.
+curl -X POST $API/project/memories/create \
+  -H "Authorization: Bearer $MEMBASE_PROJECT_KEY" -H "Content-Type: application/json" \
+  -d '{"id": "user_4821"}'
+
+# Write an entry.
+curl -X POST $API/memories/add \
+  -H "Authorization: Bearer $MEMBASE_PROJECT_KEY" -H "Content-Type: application/json" \
+  -d '{"memory": "user_4821", "content": "Moved to Singapore in March"}'
+
+# Search the memory before you answer the user.
+curl -X POST $API/search \
+  -H "Authorization: Bearer $MEMBASE_PROJECT_KEY" -H "Content-Type: application/json" \
+  -d '{"memory": "user_4821", "q": "where does the user live"}'
+```
+
+</TabItem>
+
+<TabItem label="Python">
+
+```python
+import os, requests
+
+API = "https://api.app.membase.com/v1"
+H = {"Authorization": "Bearer " + os.environ["MEMBASE_PROJECT_KEY"]}
+
+def call(path, body):
+    r = requests.post(API + path, headers=H, json=body, timeout=30)
+    r.raise_for_status()  # a refusal carries {"error": {"code", "message", "details"}}
+    return r.json()
+
+call("/project/memories/create", {"id": "user_4821"})
+call("/memories/add", {"memory": "user_4821", "content": "Moved to Singapore in March"})
+hits = call("/search", {"memory": "user_4821", "q": "where does the user live"})
+print(hits["items"][0]["content"])
+```
+
+</TabItem>
+
+<TabItem label="TypeScript">
+
+```ts
+const API = "https://api.app.membase.com/v1";
+const H = { Authorization: `Bearer ${process.env.MEMBASE_PROJECT_KEY}`, "Content-Type": "application/json" };
+
+async function call(path: string, body: unknown) {
+  const r = await fetch(API + path, { method: "POST", headers: H, body: JSON.stringify(body) });
+  const answer = await r.json();
+  if (!r.ok) throw new Error(`${r.status} ${answer.error?.code}: ${answer.error?.message}`);
+  return answer;
+}
+
+await call("/project/memories/create", { id: "user_4821" });
+await call("/memories/add", { memory: "user_4821", content: "Moved to Singapore in March" });
+const hits = await call("/search", { memory: "user_4821", q: "where does the user live" });
+console.log(hits.items[0].content);
+```
+
+</TabItem>
+
+</Tabs>
+
+## 4. Check the result
+
+All three calls return `200`. The write returns a receipt, not the text. `memory` is the
+memory ID:
+
+```json
+{ "id": "ent_3748cee98f6f84e17cea81cbbd4d49be", "memory": "user_4821", "status": "stored", "occurred_at": "2026-12-23T01:42:21Z" }
+```
+
+`status: "stored"` means you can search the entry now. The search returns one result.
+`memory_name` is the memory ID again:
+
+```json
+{
+  "items": [
+    {
+      "type": "memory",
+      "memory_name": "user_4821",
+      "id": "ent_3748cee98f6f84e17cea81cbbd4d49be",
+      "content": "Moved to Singapore in March",
+      "score": 0.090909,
+      "occurred_at": "2026-12-23T01:42:21Z"
+    }
+  ],
+  "partial": []
+}
+```
+
+A `200` with empty `items` means nothing in the memory matches. It is not an error.
+
+## If a call fails
+
+Open **Requests** in the project. It lists every call your project keys made, with the status. For a
+failed call it also shows the reason and what to do. All errors are in the
+[API reference](/projects/api-reference/#errors).
+
+## Next steps
+
+- [Memory isolation and lifecycle](/projects/memory-isolation/): decide how your server
+  picks `memory` for each call. Do this before real users arrive.
+- [Use memory in your assistant](/projects/assistant/): search, answer and save with your own
+  model.
+- [Test and debug](/projects/test-and-debug/): try calls in the app and read the request log.
+- [Billing and limits](/projects/billing-and-limits/): caps, storage and rate limits.
+- [Access and team](/projects/access-and-team/): rotate keys and invite your team.
+- [Project API reference](/projects/api-reference/): every call and every error.

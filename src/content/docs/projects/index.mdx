@@ -1,0 +1,91 @@
+---
+title: "Projects"
+description: "Memory inside your own product. Your server holds one project key, keeps entries in memories, and names a memory on every call."
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+Memory inside your own product. Your server holds one project key, keeps entries in memories, and names a memory on every call.
+
+:::caution[Experimental]
+Projects are experimental. They are not available on every account yet, and the API on these
+pages can change.
+:::
+
+Use a project when your users do not sign in to Membase. Examples: a support assistant, a
+tutoring app, a companion app. Most products create one memory per user.
+
+<CardGrid>
+  <LinkCard title="Quickstart" description="Create a project and a key, add funds, then write and search." href="/projects/quickstart/" />
+  <LinkCard title="Memory isolation and lifecycle" description="Keep memories separate, choose memory IDs, split environments, delete a memory." href="/projects/memory-isolation/" />
+  <LinkCard title="Use memory in your assistant" description="Search before you answer. Save only what is worth keeping." href="/projects/assistant/" />
+  <LinkCard title="Test and debug" description="Try calls without code, read the request log, fix an empty search." href="/projects/test-and-debug/" />
+  <LinkCard title="Billing and limits" description="What costs money, the balance, monthly caps, storage and rate limits." href="/projects/billing-and-limits/" />
+  <LinkCard title="Access and team" description="Keys, roles, invitations, and what to do when someone leaves." href="/projects/access-and-team/" />
+  <LinkCard title="Project API reference" description="All ten calls, their responses, and every error." href="/projects/api-reference/" />
+</CardGrid>
+
+## The five terms
+
+These pages use five terms, each with one meaning.
+
+| Term | What it is |
+|---|---|
+| **Organization** | Pays for usage. It has one balance, shared by its projects, and a team. |
+| **Project** | One product or one environment. Data and project keys belong to one project. |
+| **Memory** | A set of entries in a project. You choose its **memory ID**, and it never changes. |
+| **Entry** | One piece of text you wrote to a memory. Its **entry ID** starts with `ent_`. |
+| **Project key** | The secret your server sends (`mbp_…`). It works for every memory in its project. |
+
+**A memory is whatever you map it to.** Most products use one memory per user, with their own
+user id as the memory ID. A memory can also be a customer account, a session or an agent.
+Membase has no "user" object. It only knows memories.
+
+Three more words appear in the API:
+
+- A **passage** is a part of an entry. A long entry is split into passages for search.
+- A **result** is one item a search returns: a passage, the ID of its entry, and a score.
+- **`memory_name`** in a response is the memory ID. The field name is shared with the
+  developer-key API.
+
+## A project or a person's own account
+
+Membase works in two ways. They share five API routes. Everything else is different.
+
+The shared routes are under `/v1/memories`, and a result has `type: "memory"`. In those names,
+"memory" means an entry. The names come from the developer-key API.
+
+| | A person's account ([Build with Membase](/build/)) | A project |
+|---|---|---|
+| Who owns the memory | the person | your product |
+| Who signs in to Membase | each person | only your team |
+| Who picks the memory for a call | the credential. It belongs to one person | **your server**, on every call |
+| Credential | a developer key (`mbk_…`) or a consent token, created by that person | a project key (`mbp_…`), created by your team |
+| Who pays | each person, on their own plan | your organization, from a prepaid balance |
+| Where memory comes from | the person's files, notes, conversations and sources | the entries your server writes. Nothing is extracted, merged or rewritten |
+| Other features | documents, profile facts, photos and videos | none. A project has entries and search |
+| Removing data | the person does it | your server deletes the memory |
+
+If your users should own their memory and choose what your product can read, give each user
+their own account. See [Isolation between accounts](/build/guides/multi-user-isolation/).
+Otherwise, use a project.
+
+## What a project does and does not do
+
+- **It stores what you send.** No model reads or rewrites the text, so you can search an entry
+  as soon as the write returns. Leading and trailing whitespace is removed. A long entry is
+  split into passages, and reading it back joins them with blank lines.
+- **It searches one memory per call.** A search returns results, best first. One entry can
+  appear in more than one result, each with a different passage.
+- **It does not answer questions.** A project key has no `ask` call. Your own model reads the
+  passages and writes the answer.
+- **It does not know who the user is.** A project key is not tied to a memory. Anyone who has
+  it can read every memory in the project.
+
+## Before you build
+
+- **Nothing is free.** Searches and writes are charged to the organization's balance. When the
+  balance is too low, they return `402` and do nothing.
+- **Keep the project key on your server.** Never put it in a web page, a mobile app or a prompt.
+- **Use one project per environment.** Project keys in the same project share its data. Make staging
+  and production two projects.

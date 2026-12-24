@@ -82,6 +82,9 @@ the content. See [Memory operations](/build/guides/memory-operations/).
 
 ## Can one application key serve all my users?
 
-There is no application-wide credential or sub-tenant tag. Each person's account owns its
-memory and grants access through that person's credential. A Memory is a topic inside an
-account, not an end user. See [Multi-user isolation](/build/guides/multi-user-isolation/).
+Not a developer key: it belongs to one person's account, where a Memory is a topic and not
+an end user. See [Isolation between accounts](/build/guides/multi-user-isolation/).
+
+A **project key** can. A project is memory that belongs to your product: your server holds
+one project key and keeps entries in memories, usually one memory per user, under a memory ID
+you choose. See [Projects](/projects/).

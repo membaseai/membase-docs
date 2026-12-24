@@ -73,8 +73,8 @@ are on `GET /v1/keys/{id}/usage` with the owner's session.
 
 The account is the tenant. A Memory is a topic, not an end user. A product that serves
 many people gives each of them their own Membase account, and reads their memory with their
-own key or their own consent; there are no application-wide keys and no sub-tenant tags.
-[Multi-user isolation](/build/guides/multi-user-isolation/) has the patterns.
+own key or their own consent; an account has no application-wide key and no sub-tenant tags. A product that needs one key for all of its users uses a [project](/projects/) instead.
+[Isolation between accounts](/build/guides/multi-user-isolation/) has the patterns.
 
 ## Models
 

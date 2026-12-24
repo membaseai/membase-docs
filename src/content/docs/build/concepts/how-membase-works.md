@@ -14,7 +14,7 @@ Each account owns its Memories, sources and access settings. No API request name
 a credential reads every Memory the owner let it reach, and writes land in its write target
 (the Memory chosen under **Writes go to**, or the only text Memory it reaches). Answers name the Memory they came from (`memory_name`). Use the account owner's
 credentials; do not use Memories as isolation boundaries between different users.
-[Multi-user isolation](/build/guides/multi-user-isolation/).
+[Isolation between accounts](/build/guides/multi-user-isolation/).
 
 ## Material becomes memory in a learning turn
 
