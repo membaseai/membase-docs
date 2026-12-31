@@ -321,11 +321,11 @@ export default defineConfig({
     ]
   },
   {
-    "label": "Projects",
-    "badge": { "text": "Experimental", "variant": "caution" },
+    "label": "Organizations & projects",
+    "badge": { "text": "Preview", "variant": "note" },
     "items": [
       {
-        "label": "Projects",
+        "label": "Overview",
         "slug": "projects"
       },
       {

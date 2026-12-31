@@ -5,9 +5,9 @@ description: "Use a memory with your own model: search before you answer, give t
 
 Use a memory with your own model: search before you answer, give the results to the model, and save only what is worth keeping.
 
-:::caution[Experimental]
-Projects are experimental. They are not available on every account yet, and the API on these
-pages can change.
+:::note[Preview]
+Organizations and projects are in preview, and the API on these pages can change. The preview
+is on by default. You can turn it off for your account in **Settings › Labs**.
 :::
 
 This page assumes one memory per user, with your user id as the memory ID.

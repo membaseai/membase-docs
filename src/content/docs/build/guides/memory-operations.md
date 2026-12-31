@@ -102,7 +102,7 @@ an empty result: an unavailable model is a failed search, not evidence that no m
 exists. Search is not held to the two-turns-at-once limit, but like every call it can answer
 `429 · rate_limited` when the credential exceeds its per-minute
 [request limit](/build/concepts/platform-overview/#request-limits). A `fast` search uses no AI
-credits. A `full` search of a Full Memory uses them when it runs on the Membase model; when
+credits. A `full` search of a Full Memory uses them, on the Membase model or the account's own AI; when
 they are used up it is answered as a fast one, and the answer says so with
 `degraded: "credits_used_up"`.
 
@@ -166,8 +166,8 @@ as soon as the call returns, and the receipt says `status: "succeeded"` with the
 
 When the account's AI credits are used up, the note is still kept but not learned: its
 `learning` entry says `status: "pending"`, `reason: "credits_used_up"` and a `message` to pass
-on to the person. No AI can find the note until the owner chooses a plan, adds an API key or
-connects a Claude or ChatGPT account. The same holds for `documents.add`.
+on to the person. No AI can find the note until the owner chooses a plan or adds
+balance. The same holds for `documents.add`.
 
 ## Add a document
 
@@ -333,7 +333,7 @@ is no separate rules call.
 | removes a source | its documents stop being listed; what was learned stays until the Memory is deleted |
 | deletes the Memory | its `memory_name` no longer appears; searches no longer answer from it |
 | has no working model for its agent | a failed turn, surfaced as `422 · capability_unavailable` or a search entry in `partial` (`reason: "error"`); stored memory remains, documents may wait unread. Read `code` on a `422`: `validation` there is a request the API cannot take, and `write_target_required` a write with nowhere to land, not a model problem |
-| has used up its AI credits | what was learned stays searchable; a write is kept but not learned (`reason: "credits_used_up"` on its receipt) and a full search is answered as a fast one (`degraded: "credits_used_up"`), until they choose a plan, add balance, add an API key or connect a Claude or ChatGPT account. A **My app** key draws on the balance by itself. A Fast Memory keeps learning: it uses no credits |
+| has used up its AI credits | what was learned stays searchable; a write is kept but not learned (`reason: "credits_used_up"` on its receipt) and a full search is answered as a fast one (`degraded: "credits_used_up"`), until they choose a plan or add balance. A **My app** key draws on the balance by itself. A Fast Memory keeps learning: it uses no credits |
 | is on a paid plan whose period has ended | the account is on the Starter plan and keeps working, within Starter's AI credits, storage and request limit; the rows above say what code sees when one of those runs out |
 | already has two agent turns running, or a token exceeds its per-minute request limit | `429 · rate_limited`. The turn limit hits agent turns (search is not held to it; `add_document` never is, its learning waits as `pending`); the per-minute [request limit](/build/concepts/platform-overview/#request-limits) hits any call, search and `add_document` included, REST and MCP together. `details` carries `limit_per_min` and `retry_after_seconds`; no `Retry-After` header is sent; the SDK backs off and retries twice |
 

@@ -5,9 +5,9 @@ description: "A project key works for every memory in its project, so your serve
 
 A project key works for every memory in its project, so your server must pick the memory for each call. How to do that, choose memory IDs, split environments, correct an entry and delete a memory.
 
-:::caution[Experimental]
-Projects are experimental. They are not available on every account yet, and the API on these
-pages can change.
+:::note[Preview]
+Organizations and projects are in preview, and the API on these pages can change. The preview
+is on by default. You can turn it off for your account in **Settings › Labs**.
 :::
 
 ## Your server chooses the memory

@@ -13,8 +13,8 @@ The page has two tabs: **Connected** lists what you have set up, and **Add** off
 ways in:
 
 - **Accounts.** Press **Connect** on the **Claude account** or **ChatGPT account** card and sign
-  in with your Claude Pro or Max plan, or your ChatGPT Plus or Pro plan. Calls on it use no
-  Membase AI credits. Claude serves third-party apps from your *extra usage* balance, not your
+  in with your Claude Pro or Max plan, or your ChatGPT Plus or Pro plan. The model is
+  then paid for by that account. Claude serves third-party apps from your *extra usage* balance, not your
   Claude plan's quota; the card says so.
 - **Model keys** for a provider (OpenAI, Anthropic (Claude), Google Gemini, DeepSeek, Moonshot (Kimi),
   Alibaba Qwen, OpenRouter, or OpenAI-compatible for any other endpoint). Press **Connect**,
@@ -29,7 +29,7 @@ in its settings on Home; a memory's is in its Settings under **Advanced**.
 ## Memory learning
 
 **Memory learning**, at the top of each tab, chooses what your memories learn on: **Your AI**
-(the model key or account you connected) or **Membase model**, which uses your AI credits. The
+(the model key or account you connected) or **Membase model**. The
 line under it says what a run uses right now, for example *Memories learn on your Claude
 account.* With no AI of your own connected, memories learn on the Membase model.
 
@@ -39,7 +39,14 @@ account.* With no AI of your own connected, memories learn on the Membase model.
 
 Your agent never holds the key or the account login. It asks Membase for a turn, and Membase
 makes the call to the provider under this page's settings. Without a model of your own here,
-chat and learning use the Membase model and your AI credits.
+chat and learning use the Membase model.
+
+## AI credits still apply
+
+Replies, and learning in Full memories, use your AI credits whichever AI is set here. Your own
+key or account pays for the model, and the credits pay for the computing around it. When no
+credits are left, your memories stay readable, but connecting your own AI does not resume chat
+or learning: choose a plan or [add balance](/use/account-and-models/settings/#balance).
 
 ## Verify
 

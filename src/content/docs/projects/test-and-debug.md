@@ -5,9 +5,9 @@ description: "Try a write and a search without code, check that two memories are
 
 Try a write and a search without code, check that two memories are separate, read the request log, and find out why a search is empty or a call failed.
 
-:::caution[Experimental]
-Projects are experimental. They are not available on every account yet, and the API on these
-pages can change.
+:::note[Preview]
+Organizations and projects are in preview, and the API on these pages can change. The preview
+is on by default. You can turn it off for your account in **Settings › Labs**.
 :::
 
 You use two pages of a project. **Memories** shows one memory and lets you try calls by hand.
@@ -49,11 +49,11 @@ Step 3 tests Membase. Step 4 tests your server, and that is where real bugs are 
 time, the key, the route (such as `POST /v1/memories/add`), the memory, the status and the
 duration.
 
-- **Filter** by key, route, status (served or failed) or the start of a memory ID.
+- **Filter** by key, call, status (**Succeeded** or **Failed**) or the start of a memory ID.
 - **Open a row** to see what the call cost. For a failed call you see the reason and what to
   do, with links to the memory and the key.
-- Calls made in the app, such as a search on the **Search** tab, are hidden. Choose all
-  sources to show them.
+- Calls made in the app, such as a search on the **Search** tab, are hidden. Choose
+  **Include this page's own calls** to show them.
 
 The log keeps the latest 500 requests of a project. Use it for debugging. If you need history
 or an audit trail, keep your own records.

@@ -7,9 +7,9 @@ sidebar:
 
 Every call a project key can make: the request, the response, the access it needs, the rules for retries and paging, every error and the limits.
 
-:::caution[Experimental]
-Projects are experimental. They are not available on every account yet, and the API on these
-pages can change.
+:::note[Preview]
+Organizations and projects are in preview, and the API on these pages can change. The preview
+is on by default. You can turn it off for your account in **Settings › Labs**.
 :::
 
 This page is for a project key (`mbp_`). For a developer key, see the

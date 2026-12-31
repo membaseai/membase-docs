@@ -5,9 +5,9 @@ description: "What a project pays for, how the balance works, what happens when 
 
 What a project pays for, how the balance works, what happens when it is too low, how to cap one project's spending, and the storage and rate limits.
 
-:::caution[Experimental]
-Projects are experimental. They are not available on every account yet, and the API on these
-pages can change.
+:::note[Preview]
+Organizations and projects are in preview, and the API on these pages can change. The preview
+is on by default. You can turn it off for your account in **Settings › Labs**.
 :::
 
 Three words are used for money. The **balance** is the money the organization has left. You

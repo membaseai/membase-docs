@@ -16,8 +16,13 @@ prove who you are. **More sign-in options** under it shows other ways to sign in
 An invite link (`/?invite=CODE`) is applied when you sign in. Your own invite link is on the
 **Invitations** page, in the menu that opens from your account card at the foot of the left rail.
 
-Your account is the boundary for everything: memories, sources, connected apps and deletion. There
-is nothing to create or name before you start.
+You start in **Personal**, your own account. It holds your memories, sources and connected apps,
+separate from everyone else's. There is nothing to create or name before you start.
+
+You can also create an organization, or join one from an invite link, to build memory into a
+product with your team. An organization has its own projects, members and balance, and its
+members cannot see your personal memories. Switch between **Personal** and your organizations at
+the top of the sidebar. See [Organizations and projects](/projects/).
 
 > **Sign out** ends both the provider session and the Membase session. It is in the same
 > account-card menu.

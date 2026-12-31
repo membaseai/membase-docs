@@ -30,10 +30,11 @@ Review your plan, your **Storage** used against its quota, and your **AI credits
 | Standard | 500 a month |
 | Pro | 1,500 a month |
 
-One credit is about one chat message on the Membase model. Learning, full search and the API
-use credits too when they run on the Membase model, by how much work they do. Work on your own
-AI (a model key, or your Claude or ChatGPT account) uses none, and neither does learning in a
-[Fast memory](/use/manage-your-memory/memory/#fast-and-full). The hint beside **AI credits**
+One credit is about one chat message, on any AI. Learning in a Full memory, full search and
+the API use credits too, by how much work they do. Your own AI (a model key, or your Claude or
+ChatGPT account) pays for the model; credits pay for the computing behind each reply and each
+learning run, so they are used either way. Learning in a
+[Fast memory](/use/manage-your-memory/memory/#fast-and-full) uses none. The hint beside **AI credits**
 says when they renew. Several months bought at once bring a month's credits each month.
 
 When credits run out, your memory stays readable. Chat says *AI credits used up* and offers the
@@ -86,6 +87,12 @@ Plans and prices are on [membase.com/pricing](https://membase.com/pricing).
 Review payments sent and received, each with its receipt, including plan payments, balance
 top-ups and marketplace purchases.
 
+## Labs
+
+Features in preview, each with a switch. Turning one on or off affects your account only.
+**Organizations and projects** is on by default. See
+[Organizations and projects](/projects/).
+
 ## Data & export
 
 Select **Download** beside **Export account data** to download a ZIP archive of your account:
@@ -98,6 +105,8 @@ archive contains the data you need before using it as a backup.
 If export is unavailable or fails, resolve the error before deleting data you want to retain.
 
 ## Delete everything
+
+If you own an organization, [delete it first](/projects/access-and-team/#delete-a-project-or-an-organization).
 
 **Delete everything…** at the bottom of Settings opens a two-step confirmation. It removes
 your memories and their entries, your assistant and your memory flows, all files including

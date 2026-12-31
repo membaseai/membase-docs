@@ -5,9 +5,9 @@ description: "A project key's access controls what your server can call. A perso
 
 A project key's access controls what your server can call. A person's role controls what they can do in the app. How to create, rotate and revoke project keys, invite people, and what to do when someone leaves.
 
-:::caution[Experimental]
-Projects are experimental. They are not available on every account yet, and the API on these
-pages can change.
+:::note[Preview]
+Organizations and projects are in preview, and the API on these pages can change. The preview
+is on by default. You can turn it off for your account in **Settings › Labs**.
 :::
 
 **Access** and **role** are two separate permission systems. On this page, "key" always means
@@ -80,6 +80,9 @@ The person who creates an organization is its **owner**. Everyone else joins by 
 2. Choose **Member** or **Admin**. Only the owner can invite an admin.
 3. Copy the link and send it yourself. Membase does not send email.
 
+The person opens the link, signs in with their own Membase account and selects **Join
+organization**. Their personal memories stay private.
+
 - **Anyone with the link can join.** The link is not tied to an email address. Send it as
   carefully as a password.
 - The link works **once** and for **seven days**. You can revoke an unused invitation under
@@ -93,6 +96,18 @@ The person who creates an organization is its **owner**. Everyone else joins by 
 - Anyone except the owner can leave.
 
 A change applies from that person's next request.
+
+## Delete a project or an organization
+
+Neither can be undone. You type the name to confirm.
+
+- **Deleting a project** stops its keys and deletes every memory in it. The organization's
+  balance is not touched. An organization always keeps one project, so the last one goes only
+  with the organization.
+- **Deleting an organization** deletes every project in it. **Its remaining balance is not paid
+  back.** Only the owner can do this.
+- If you own an organization, delete it before you delete your account data. Until then,
+  **Delete everything** in Settings is refused.
 
 ## When someone leaves
 

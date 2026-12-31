@@ -1,9 +1,9 @@
 ---
 title: "Platform overview"
-description: "The hosted Membase at app.membase.com as your code meets it: the nouns, what each screen of the app is to the API, credentials, one account per person, limits, the Marketplace, and what can be undone."
+description: "The hosted Membase at app.membase.com as your code meets it: the nouns, what each screen of the app is to the API, credentials, personal accounts and organizations, limits, the Marketplace, and what can be undone."
 ---
 
-The hosted Membase at app.membase.com as your code meets it: the nouns, what each screen of the app is to the API, credentials, one account per person, limits, the Marketplace, and what can be undone.
+The hosted Membase at app.membase.com as your code meets it: the nouns, what each screen of the app is to the API, credentials, personal accounts and organizations, limits, the Marketplace, and what can be undone.
 
 The Memory Platform is the hosted Membase at `https://app.membase.com`. A person hands it
 material once; it keeps a living memory of that material; every AI they connect, and every
@@ -69,21 +69,35 @@ days, how many were *refused*, the tool it calls most) and **Recent calls** (eac
 tool, Memory, what came back, when; a refused call in red with the reason). The same numbers
 are on `GET /v1/keys/{id}/usage` with the owner's session.
 
-## One account per person
+## Personal accounts and organizations
 
-The account is the tenant. A Memory is a topic, not an end user. A product that serves
-many people gives each of them their own Membase account, and reads their memory with their
-own key or their own consent; an account has no application-wide key and no sub-tenant tags. A product that needs one key for all of its users uses a [project](/projects/) instead.
-[Isolation between accounts](/build/guides/multi-user-isolation/) has the patterns.
+Each person signs in with their own account. The same person can also create or join
+**organizations**. Which one holds the memory depends on who it belongs to:
+
+| | Personal account | Organization |
+|---|---|---|
+| Memory belongs to | the person | your product, in one of the organization's **projects** |
+| A memory is | a topic of that person's | usually one of your users, under an ID you choose |
+| Your code uses | that person's developer key (`mbk_…`) or consent | one project key (`mbp_…`) for every memory in the project |
+| Who pays | the person's plan and balance | the organization's balance, shared by its projects |
+
+The two are separate. A developer key never reaches a project, a project key never reaches a
+person's account, and joining an organization does not show anyone your personal memories.
+
+- Your users have their own Membase accounts:
+  [Isolation between accounts](/build/guides/multi-user-isolation/) has the patterns.
+- Your users do not sign in to Membase: use a [project](/projects/).
+
+The rest of this page is about the personal account.
 
 ## Models
 
-Learning and every assistant answer need AI. It comes from the plan's AI credits, or from
+Learning and every assistant answer need AI. It is the Membase model, or
 the account's own AI under **AI Setup**: an API key for a provider, or a connected Claude or
 ChatGPT account. Under **Memory learning** the owner picks what Memories learn on: **Your AI**
-or **Membase model** (which uses AI credits). When the AI credits are used up and no AI of the
-account's own is connected, what was learned stays readable and searchable, but learning
-pauses: new documents wait unlearned. A search may name the Memories that could not answer
+or **Membase model**. Both use the plan's AI credits: the account's own AI pays for the model,
+and the credits pay for the computing. When the AI credits are used up, what was learned stays
+readable and searchable, but learning in Full Memories pauses: new documents wait unlearned. A search may name the Memories that could not answer
 in `partial`.
 [How Membase works](/build/concepts/how-membase-works/#models).
 
@@ -125,8 +139,8 @@ limit.
 Uploads through `add_document` are capped at 32 MiB per file, on every plan. When the
 account's AI credits are used up, a write is still kept: its receipt says
 `learning: [{"status": "pending", "reason": "credits_used_up", "message": "…"}]`, and the
-`message` is for the person. Learning starts again once the owner chooses a plan, adds an
-API key or connects a Claude or ChatGPT account under AI Setup. Plans and their AI credits
+`message` is for the person. Learning starts again once the owner chooses a plan or adds
+balance. Plans and their AI credits
 are on [membase.com/pricing](https://membase.com/pricing).
 
 ## Marketplace

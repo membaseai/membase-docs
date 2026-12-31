@@ -33,7 +33,7 @@ Look up the word on screen, or the status in the answer.
 | the model says a Memory "could not answer yet" | the memory was asleep; the first search after a quiet spell wakes it | ask again in a moment |
 | the model answers from nothing about the person | **Your profile** is off | switch **Your profile** on under **Memories it can use** on the app's or key's page |
 | the model asks me to confirm a delete | a Full connection called delete or forget and got its `how` sentence | decide; only a developer key at Full can pass `confirm=true`, and an AI app can only ask |
-| the model says a write was saved but not learned yet (`credits_used_up`) | the account's AI credits are used up: the write is kept, learning is paused, and search still answers from what is already learned | the account owner chooses a plan, adds a model key, or connects a Claude or ChatGPT account in Membase |
+| the model says a write was saved but not learned yet (`credits_used_up`) | the account's AI credits are used up: the write is kept, learning is paused, and search still answers from what is already learned | the account owner chooses a plan or adds balance in Membase |
 | a tool the model names is missing (`list_containers`, `get_profile`, `memory_rules`…) | the client cached the tool list of the protocol before this one | restart the client to refresh `tools/list`; the current names are on [Any MCP client](/connect/clients/membase-mcp/#what-a-connected-client-sees) |
 
 ## In the API answer
@@ -57,7 +57,7 @@ Look up the word on screen, or the status in the answer.
 | `422 · validation` | a required field is missing or has the wrong type, or a field the API does not know (a `container`, a `model` on ask); `details.fields` names it | fix the request |
 | `422 · write_target_required` | a write from a key or app that reaches several text Memories with none picked for writes; nothing was written | pick one under **Writes go to** on its page |
 | `422 · capability_unavailable` | the account's memory could not be reached, or did not answer in time | retry in a moment; if it persists, contact support with the error and trace ID |
-| `202` with `learning.reason: credits_used_up` | the write was kept, but the account's AI credits are used up, so it is not learned yet; search still answers from what is already learned | the account owner chooses a plan, adds a model key, or connects a Claude or ChatGPT account in Membase |
+| `202` with `learning.reason: credits_used_up` | the write was kept, but the account's AI credits are used up, so it is not learned yet; search still answers from what is already learned | the account owner chooses a plan or adds balance in Membase |
 | `429 · rate_limited` | the account's concurrent-turn budget | retry later; the SDK retries twice with backoff |
 | `202` with `id: null` | the folder sync had not written the row yet | list the documents in a moment |
 | a search takes a minute | the memory was asleep | allow time for startup; check for errors if the request times out |
