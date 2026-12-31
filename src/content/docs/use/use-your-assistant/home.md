@@ -9,8 +9,8 @@ Home is your conversation with the Assistant. Everything else in the product fee
 
 ![Home](/images/shots/home-anatomy.png)
 
-1. **Navigation.** The left rail. Flat items first, then a *Build & connect* group. Until the
-   setup guide is done, some rows wait under **More**.
+1. **Navigation.** The left rail. Flat items first, then a *Build & connect* group. The
+   switcher above it changes between **Personal** and your [organizations](/projects/).
 2. **New conversation.** Starts a draft row at the top of the conversation list. The first
    message turns it into the real conversation.
 3. **Entry cards.** **Create memory**, **Marketplace**, **Connect AI** and **View agents**

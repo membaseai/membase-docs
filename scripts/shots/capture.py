@@ -75,6 +75,8 @@ class Mark:
     # note: a short label drawn beside the badge — only for the anatomy shots; steps keep the
     # words in the prose so one image serves every language.
     note: str = ""
+    # inside: draw the note in the frame's bottom corner, for a control with others right above it.
+    inside: bool = False
 
 
 @dataclass
@@ -125,7 +127,7 @@ OVERLAY_JS = """
     if (m.note) {
       const note = document.createElement('div');
       note.textContent = m.note;
-      const ny = b.y - 30 < 4 ? b.y + b.h + 8 : b.y - 30;
+      const ny = m.inside ? b.y + b.h - 30 : b.y - 30 < 4 ? b.y + b.h + 8 : b.y - 30;
       note.style.cssText = `position:absolute;left:${Math.max(4, b.x + 18)}px;top:${ny}px;background:${brand};color:#fff;font:600 12px/20px ui-sans-serif,system-ui,sans-serif;padding:0 8px;border-radius:6px;white-space:nowrap`;
       root.appendChild(note);
       note.style.left = `${Math.max(4, Math.min(b.x + 18, innerWidth - note.offsetWidth - 4))}px`;
@@ -296,9 +298,9 @@ def open_conversation(page, ctx):
     rows = page.locator("[data-testid='conversation-row']")
     if not rows.count():
         raise RuntimeError("no conversation on this account")
-    # The question asked of the demo account's "Acme pilot" memory for this shot; the rail
+    # The question asked of the demo account's "Lumen project" memory for this shot; the rail
     # lists newest first, so pick it by title when it is there.
-    preferred = rows.filter(has_text="What did Acme ask")
+    preferred = rows.filter(has_text="How are money amounts stored in Lumen")
     (preferred.first if preferred.count() else rows.first).click()
     page.wait_for_selector("[data-testid='mothership-assistant-message']", timeout=30000)
     page.wait_for_timeout(800)
@@ -309,12 +311,13 @@ def open_memory_entry(page, ctx):
     # A page (wiki) or a fact, depending on the memory provider the account runs on.
     entries = page.locator("[data-testid='memory-entry'], [data-testid='memory-fact']")
     entries.first.wait_for(state="visible", timeout=60000)
-    entries.first.scroll_into_view_if_needed()
     entries.first.click()
     page.wait_for_selector(
         "[data-testid='memory-entry-column'], [data-testid='memory-fact-column']", timeout=15000
     )
-    page.wait_for_timeout(500)
+    # Opening the column reflows the page: bring the list up beside it, with rows under the first.
+    entries.first.evaluate("el => el.scrollIntoView({ block: 'center' })")
+    page.wait_for_timeout(700)
 
 
 def close_tour(page, ctx):
@@ -508,9 +511,10 @@ SHOTS: list[Shot] = [
         id="home-anatomy",
         route="/app",
         wait="[data-testid='home-entries']",
-        before=[close_tour],
+        # Your memories' tiles fade in one after another.
+        before=[close_tour, lambda p, c: p.wait_for_timeout(2500)],
         marks=[
-            Mark("[data-testid='shell-nav']", 1, "Navigation"),
+            Mark("[data-testid='shell-nav']", 1, "Navigation", inside=True),
             Mark("[data-testid='conversation-new']", 2, "New conversation"),
             Mark("[data-testid='home-entries']", 3, "Entry cards"),
             Mark("[data-testid='mothership-composer']", 4, "Ask your assistant"),
@@ -917,7 +921,7 @@ def main(argv: list[str]) -> int:
                     page.wait_for_timeout(500)
                     for step in shot.before:
                         step(page, ctx)
-                    marks = [{"selector": m.selector, "n": m.n, "note": m.note} for m in shot.marks]
+                    marks = [{"selector": m.selector, "n": m.n, "note": m.note, "inside": m.inside} for m in shot.marks]
                     boxes = page.evaluate(OVERLAY_JS, [marks, shot.dim, BRAND])
                     missing = [
                         m.selector for m, b in zip(shot.marks, boxes, strict=False) if b is None

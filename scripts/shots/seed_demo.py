@@ -358,16 +358,17 @@ def main() -> int:
             )
     for title, question in titles.items():
         conv = call("POST", "/v1/conversations/create", json={"title": title})
-        r = run(assistant["id"], question, conv["id"])
         # The web surface files both lines of a turn on the conversation itself (the agent keeps
-        # its own session; the transcript the page shows is these rows), so do the same here.
-        out = r.get("output") or {}
-        answer = str(out.get("answer") or out.get("text") or "").strip()
+        # its own session; the transcript the page shows is these rows), so do the same here —
+        # the question before the run, or the transcript shows the answer above it.
         call(
             "POST",
             f"/v1/conversations/{conv['id']}/send",
             json={"role": "user", "text": question},
         )
+        r = run(assistant["id"], question, conv["id"])
+        out = r.get("output") or {}
+        answer = str(out.get("answer") or out.get("text") or "").strip()
         if answer:
             call(
                 "POST",

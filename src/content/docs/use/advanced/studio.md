@@ -5,31 +5,45 @@ description: "Where a memory's learning is drawn: memory flows, their canvas, th
 
 Where a memory's learning is drawn: memory flows, their canvas, the blocks you can add, and what saving changes.
 
-Studio has two tabs: **Memory flows** and **Schedules**. A **memory flow** is a canvas of
-blocks that runs as one step after another. [Memory flows](/use/advanced/agents/) covers the
+Studio has two tabs: **Memory flows** and **Schedules**. A **memory flow** draws what a memory
+learns from: its sources, any filters, its schedule, and the memory they lead to. [Memory flows](/use/advanced/agents/) covers the
 list, running and pausing; [Schedules](/use/automate-and-troubleshoot/schedules/) covers when
 they run.
 
 Most people reach a canvas one way: a memory's **Open in Studio**, under Advanced in its
-Settings. That opens the memory's own memory flow.
+Settings. That opens the memory flow the memory is in.
 
 ![Studio](/images/shots/studio-page.png)
 
-A memory has exactly one memory flow. A fresh one holds two blocks, **Start** and the memory's
-**Agent** block, and runs exactly what **Learn now** on the memory's page runs. On the canvas you
-can add what a button cannot express: a **Source** block to read something else, a **Memory**
-block, a **Save to memory** block, a **Condition**, or a **Schedule** block.
+Every memory is in exactly one memory flow. A new memory starts in a flow of its own: its
+**Source** blocks lead into its **Memory** block, as above. One flow can also feed several
+memories.
 
-Things that are the same object as on the memory's page:
+## The blocks
 
-- Renaming the memory renames its memory flow.
-- The Schedule block writes the same schedule as **Add schedule** in the memory's Settings and the
-  row on Studio's Schedules tab.
-- Deleting the memory archives its memory flow.
+| Block | What it does |
+|---|---|
+| **Source** | a source the memory learns from, or a folder in Files |
+| **Schedule** | when the flow learns; it connects to every source, and a flow has one |
+| **Filter** | lets through only the files that match, by **Folder**, **Name**, **Type**, **Size (MB)** or **Updated** |
+| **Combine** | joins several lines into one before a memory |
+| **Memory** | the memory these lines learn into; pick one, or **+ New memory** |
 
-**Save** keeps the draft your own runs execute. **Deploy** pins the version that schedules run.
-**Test run** opens the run panel to try the draft. The breadcrumb's **Memory** link leads back
-to the memory.
+Filters one after another on a line must all match. A **Photos & videos** memory learns every file
+of its sources, so it takes no filter.
 
-You only need Studio for a memory that should do more than read its sources. If you are not sure
-you need it, you do not.
+## Save
+
+**Save** writes the drawing back to the memories in it: their sources, their filters and the
+schedule. There is nothing to deploy. If something is missing, **Save** names the block and what it
+needs. After saving, **Learn now** in the message starts learning at once.
+
+These are the same settings as on the memory's page:
+
+- A **Source** block is a source in the memory's **Add to this memory** card.
+- The **Schedule** block is the schedule in the memory's Settings and the row on Studio's
+  **Schedules** tab. When a flow feeds several memories, they all learn on its schedule, and it is
+  changed on the canvas.
+
+You only need Studio to filter what a memory reads, or to feed several memories from the same
+sources. If you are not sure you need it, you do not.
