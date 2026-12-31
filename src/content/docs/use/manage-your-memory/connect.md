@@ -33,7 +33,7 @@ Approving an app uses the same form as **Create key**, with the same starting va
 - **Memory access** starts with **All your memories, including new ones** and **Your profile**
   ticked. Untick what the app should not use. If the app was given the address of one memory, that memory is named in the list as
   well. When your account has exactly one memory, Connect hands out that memory's own address
-  (`…/mcp-http/<memory id>`), which is the address in the screenshot above.
+  (`…/mcp-http/<memory id>`) instead of the one in the screenshot above.
 - **Writes go to** appears when the app may write and reaches more than one memory.
 - **Expires** starts at **Never**.
 
