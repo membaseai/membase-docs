@@ -7,10 +7,23 @@ New features and significant product changes, newest first.
 
 ## December 2026
 
+**Organizations and projects, in preview (28 Dec).** Build memory into your own product: create an
+organization, then give each of your users a separate memory from your server, with one project
+key (`mbp_…`). Invite teammates as members or admins, share one balance across projects, and set
+a monthly cap for each project. Your personal account and its memories stay separate. The preview
+is on by default; turn it off in **Settings › Labs**.
+[Organizations and projects](/projects/).
+
+**Your own AI also uses AI credits (28 Dec).** Assistant replies and learning in Full memories now
+use AI credits when they run on your own model key or Claude or ChatGPT account, too. Your own AI
+pays for the model; the credits pay for the computing. When credits run out, choose a plan or add
+balance: connecting your own AI no longer resumes chat or learning. Memories stay readable, and
+Fast memories keep learning. [Settings](/use/account-and-models/settings/#plan--usage).
+
 **AI credits for every plan, and for more than chat (21 Dec).** Starter has 50 AI credits once,
 Standard 500 a month and Pro 1,500 a month. One credit is about one chat message; learning,
 full search and the API use them too when they run on the Membase model. Your own model key or
-Claude or ChatGPT account uses none. When credits run out, learning stops between two files and
+Claude or ChatGPT account used none until 28 December. When credits run out, learning stops between two files and
 carries on by itself once you have credits. [Settings](/use/account-and-models/settings/#plan--usage).
 
 **Balance (21 Dec).** Add a balance by card or in USDC to keep working after your plan's
@@ -41,8 +54,8 @@ at once. [Settings](/use/account-and-models/settings/).
 
 **AI credits, and learning pauses when they run out (30 Nov).** Your plan's allowance is now
 called AI credits. When they are used up, your memories stay readable, but learning pauses and
-the memory's status reads *Learning paused · AI credits used up*. Connect your own AI in
-**AI Setup** or choose a plan to continue. For developers, a write accepted in that state
+the memory's status reads *Learning paused · AI credits used up*. Choose a plan to
+continue. For developers, a write accepted in that state
 returns `learning.reason: "credits_used_up"`.
 [Settings](/use/account-and-models/settings/).
 

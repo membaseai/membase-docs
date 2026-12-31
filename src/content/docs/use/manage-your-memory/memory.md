@@ -30,7 +30,7 @@ the memory is made. A **Photos & videos** memory has no mode.
 |---|---|---|
 | What it keeps | your files' own text, split into passages | what AI wrote after reading your files: memory entries and memory files |
 | When you can search it | seconds after it starts learning a file | once AI has read each file, a few seconds apiece |
-| AI credits for learning | none | used when learning runs on the Membase model; none on your own AI |
+| AI credits for learning | none | used, on the Membase model or your own AI |
 | What it reads | text files and PDFs that contain text | the same, plus images and scanned PDFs when your AI can read them |
 | Choose it when | you want your material searchable right away, in its own words | you want AI to read and organize it, for deeper answers |
 
@@ -154,7 +154,7 @@ Look up the word on screen.
 | *Learning failed* | the last run did not finish | open **Report**; usually the model source is off or a source needs reauthorization |
 | *Not learned yet* | it has never learned | select **Learn now** |
 | *Learning refused* | the run was refused before it started | open **Report**; usually no model source |
-| *Learning paused · AI credits used up* | your AI credits ran out | upgrade your plan (a paid plan's credits renew each month; the Starter plan's 50 are one-off), [add balance](/use/account-and-models/settings/#balance), add a model key, or connect a Claude or ChatGPT account. Learning carries on by itself once you have credits |
+| *Learning paused · AI credits used up* | your AI credits ran out | upgrade your plan (a paid plan's credits renew each month; the Starter plan's 50 are one-off), or [add balance](/use/account-and-models/settings/#balance). Learning carries on by itself once you have credits |
 | *Add a source* on the tile | reads nothing yet | Add card |
 
 ### On a source

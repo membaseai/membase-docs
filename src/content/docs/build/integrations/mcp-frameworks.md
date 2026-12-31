@@ -25,7 +25,7 @@ a user-facing agent usually wants.
 
 
 A user-facing agent whose end users each hold their own Membase account connects by consent
-instead, one account at a time; [Multi-user isolation](/build/guides/multi-user-isolation/) has the
+instead, one account at a time; [Isolation between accounts](/build/guides/multi-user-isolation/) has the
 patterns.
 
 ## Without an SDK

@@ -9,10 +9,11 @@ By the end of this page you will have a Memory that has learned from your own no
 you will know how to use it in an AI.
 
 You need a Membase account and a small Markdown or text file with a fact you can check, such
-as “The Lumen launch is on 15 October.” Learning uses your AI credits, or your own AI if you
-set one up. If the memory says
-*Learning paused · AI credits used up*, or a run reports that no model is available, follow
-[AI Setup](/use/account-and-models/ai-setup/).
+as “The Lumen launch is on 15 October.” Learning in a Full memory uses your AI
+credits, on the Membase model or on your own AI; a Fast memory uses none. If the memory says
+*Learning paused · AI credits used up*, choose a plan or
+[add balance](/use/account-and-models/settings/#balance). If a run reports that no model is
+available, follow [AI Setup](/use/account-and-models/ai-setup/).
 Connecting Claude at the end is optional and requires a Claude account.
 
 ## 1. Create a memory

@@ -14,7 +14,7 @@ Each account owns its Memories, sources and access settings. No API request name
 a credential reads every Memory the owner let it reach, and writes land in its write target
 (the Memory chosen under **Writes go to**, or the only text Memory it reaches). Answers name the Memory they came from (`memory_name`). Use the account owner's
 credentials; do not use Memories as isolation boundaries between different users.
-[Multi-user isolation](/build/guides/multi-user-isolation/).
+[Isolation between accounts](/build/guides/multi-user-isolation/).
 
 ## Material becomes memory in a learning turn
 
@@ -65,8 +65,8 @@ statement and the old one forgotten.
 
 ![A turn in the account's container asks the platform's inference service for a model; the service holds the provider key or subscription and makes the call; no model credential enters the container](/images/figures/model-proxy.svg)
 
-Learning and assistant replies use AI: the plan's AI credits, or the account's own AI. The
-account owner connects an API key, or a Claude or ChatGPT account, in **AI Setup**, and picks
+Learning and assistant replies use AI: the Membase model, or the account's own AI. Either way
+they use the plan's AI credits; the account's own AI pays only for the model. The account owner connects an API key, or a Claude or ChatGPT account, in **AI Setup**, and picks
 what Memories learn on there (**Your AI** or **Membase model**).
 
 When a model is unavailable, stored memory remains, but learning or search may fail. A turn

@@ -18,7 +18,7 @@ The status says where learning stands: `processing` (a run is reading it now), `
 (waiting for the next run, which the one in flight starts when it ends) or `failed`: inspect
 the Memory's **Report** in the app. A `pending` entry with `reason: "credits_used_up"` means the
 account's AI credits are used up: the document is kept, and learning waits until the owner
-chooses a plan, adds an API key or connects a Claude or ChatGPT account under AI Setup. Adding the same `custom_id` again is a no-op and does not
+chooses a plan or adds balance. Adding the same `custom_id` again is a no-op and does not
 force a new learning run.
 The [quickstart](/build/getting-started/api-quickstart/) includes bounded polling and failure handling.
 
@@ -32,9 +32,9 @@ The [quickstart](/build/getting-started/api-quickstart/) includes bounded pollin
 3. Check that the document is learned, then inspect the Memory in the app and try a question
    that names something specific from the source.
 
-Search runs inside the account's memory, which may need a moment to wake. Searching what was
-already learned does not use AI credits, so it keeps working when they are used up; material
-added since then is not learned yet, so search cannot find it.
+Search runs inside the account's memory, which may need a moment to wake. Search keeps
+working when the AI credits are used up: a full search is then answered as a fast one. Material
+added since then to a Full Memory is not learned yet, so search cannot find it.
 
 ## Authentication and access errors
 
@@ -61,7 +61,7 @@ explains the credential model.
 |---|---|
 | `400 · validation` or `422 · validation` | `400` is the service's own check: an empty `q`, both or neither of `content` and `url`, a list `limit` outside 1–1000. `422 · validation` is a missing, mistyped or unknown body field (a `container` included), or a search `limit` outside 1–50. Read `code`, not only the status. |
 | `422 · capability_unavailable`, or a Memory in `partial` with reason `error` | Check AI Setup and the Memory agent's model setting; inspect its Report. |
-| A write's receipt says `reason: "credits_used_up"` | The account's AI credits are used up. The write is kept; memory stays readable; learning is paused. The owner chooses a plan, adds an API key or connects a Claude or ChatGPT account under AI Setup. |
+| A write's receipt says `reason: "credits_used_up"` | The account's AI credits are used up. The write is kept; memory stays readable; learning is paused. The owner chooses a plan or adds balance. |
 | `429 · rate_limited` | The account already has two agent turns running, the service is running as many agent turns as it can at once (`details.scope: "process"`), or the credential exceeded its per-minute [request limit](/build/concepts/platform-overview/#request-limits) (`details.limit_per_min`, `details.retry_after_seconds`). The per-minute limit applies to every call, REST and MCP together, search and `add_document` included; only the two-turn limit spares them (`add_document` defers its learning instead). No `Retry-After` header is sent; back off exponentially, as the SDK does. Do not start a parallel retry loop. |
 | `429 · quota_exceeded` | `add_document` or `add_memory` when the account's storage is full (`details.meter: "storage"`) or its plan is not active (`details.meter: "plan"`). Retrying does not help; free space in Files, get more storage or renew the plan. |
 | Request timeout | The account may be waking or an agent turn may still be running. Inspect the run before resubmitting writes. |
@@ -82,6 +82,9 @@ the content. See [Memory operations](/build/guides/memory-operations/).
 
 ## Can one application key serve all my users?
 
-There is no application-wide credential or sub-tenant tag. Each person's account owns its
-memory and grants access through that person's credential. A Memory is a topic inside an
-account, not an end user. See [Multi-user isolation](/build/guides/multi-user-isolation/).
+Not a developer key: it belongs to one person's account, where a Memory is a topic and not
+an end user. See [Isolation between accounts](/build/guides/multi-user-isolation/).
+
+A **project key** can. A project is memory that belongs to your product: your server holds
+one project key and keeps entries in memories, usually one memory per user, under a memory ID
+you choose. See [Projects](/projects/).

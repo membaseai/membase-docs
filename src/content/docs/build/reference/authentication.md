@@ -11,10 +11,13 @@ Every request to `https://api.app.membase.com` carries one header:
 Authorization: Bearer <credential>
 ```
 
-There is no API-wide key, no client secret and no signature. The credential itself says who
-the caller is, which Memories it may touch, and what it may do to them. Both kinds of
-credential are minted by the account's owner and can be narrowed or revoked by them at any
-time; the change applies on the credential's next call.
+There is no client secret and no signature. The credential itself says who the caller is,
+which Memories it may touch, and what it may do to them. Both kinds of credential on this page
+belong to one person's account: they are minted by the account's owner and can be narrowed or
+revoked by them at any time; the change applies on the credential's next call.
+
+A product that gives its own users memory, with one key held by its server, uses a different
+credential: a project key (`mbp_…`), described under [Projects](/projects/).
 
 ## The credentials
 

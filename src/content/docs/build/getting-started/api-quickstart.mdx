@@ -10,8 +10,8 @@ Use Python, TypeScript or curl to add a document, wait until the Memory has lear
 This walkthrough adds one note to a Memory, waits for learning to finish, and searches for
 what it said. Choose Python, TypeScript or curl; each follows the same sequence.
 
-You need a Membase account, a Memory you can write to, and AI credits left (or your own AI
-connected under AI Setup) so the Memory can learn. Create a Memory in the
+You need a Membase account, a Memory you can write to, and AI credits left so a Full
+Memory can learn (a Fast Memory needs none). Create a Memory in the
 [app quickstart](/use/getting-started/quickstart/) and check
 [AI Setup](/use/account-and-models/ai-setup/) if a run cannot use a model.
 
@@ -44,7 +44,7 @@ while it waits for a run, `processing` while one reads it and `failed` when the 
 examples stop on a failed learning run and have a polling limit, so they cannot wait
 indefinitely. If an entry stays `pending` with `reason: "credits_used_up"`, the account's AI
 credits are used up: the document is kept, and learning starts again once the owner chooses a
-plan or connects their own AI.
+plan or adds balance.
 
 
 <Tabs syncKey="lang">

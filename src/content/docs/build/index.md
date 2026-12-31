@@ -18,7 +18,8 @@ empty Memory from a failed search.
 | Task | Guide |
 |---|---|
 | Add facts or documents, search, keep profile facts, forget or delete | [Memory operations](/build/guides/memory-operations/) |
-| Serve multiple people | [Multi-user isolation](/build/guides/multi-user-isolation/) |
+| Serve multiple people | [Isolation between accounts](/build/guides/multi-user-isolation/) |
+| Give each user of your product a memory, with one key | [Projects](/projects/) |
 | Configure timeouts, retries or SDK methods | [SDKs](/build/reference/sdk-quickstart/) |
 | Set access and reach, rotate or revoke a credential | [Authentication](/build/reference/authentication/) |
 | Look up an endpoint or response shape | [API reference](/build/reference/api-reference/) |
@@ -41,7 +42,8 @@ If you want to give an existing AI app your memory without building an integrati
 A **Memory** is a named space of memory in the app; a **memory** (`mem_…`) is a fact it
 learned, a **document** (`doc_…`) is material handed in, **media** (`med_…`) a photo or video.
 No request names a Memory: a credential reads every Memory it reaches and writes to the one
-chosen for its writes. A Memory is a topic, not an end user.
+chosen for its writes. A Memory is a topic, not an end user. (A [project](/projects/) is the
+other way round: every call names one of the project's memories.)
 
 [Platform overview](/build/concepts/platform-overview/) maps these objects to the app.
 [How Membase works](/build/concepts/how-membase-works/) explains learning, retrieval and model requirements.

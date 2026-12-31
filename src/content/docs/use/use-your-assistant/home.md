@@ -90,7 +90,7 @@ Look up the word on screen.
 | It says | What it means | Do |
 |---|---|---|
 | *AI is unavailable* | no model source | press **Open AI Setup**, then **Connect** a model key or a Claude or ChatGPT account |
-| *AI credits used up* | the Membase model's AI credits are spent (a paid plan's for this month, and the notice says when they are back; the Starter plan's 50 are one-off) | **Use balance** or **Add balance** ([Balance](/use/account-and-models/settings/#balance)), **Upgrade**, or **Use your own AI** |
+| *AI credits used up* | your AI credits are spent, whichever AI you use (a paid plan's for this month, and the notice says when they are back; the Starter plan's 50 are one-off) | **Use balance** or **Add balance** ([Balance](/use/account-and-models/settings/#balance)), or **Upgrade** |
 | the reply spins | first reply after a quiet period wakes the assistant | wait; if it does not land, **Retry** |
 | *New reply* pill | an answer landed while you scrolled up | click it |
 
